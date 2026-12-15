@@ -387,9 +387,9 @@
           "context": "Nói về thói quen học tập, có thể lược đối tượng.",
           "examples": [
             {
-              "cn": "我每天都提前预习。",
-              "pinyin": "wǒ měitiān dōu tíqián yùxí.",
-              "vi": "Ngày nào tôi cũng xem bài trước."
+              "cn": "我每天上课前都预习。",
+              "pinyin": "wǒ měitiān shàngkè qián dōu yùxí.",
+              "vi": "Ngày nào tôi cũng chuẩn bị bài trước khi lên lớp."
             },
             {
               "cn": "课前预习很有用。",
@@ -2644,9 +2644,9 @@
       "question": "Dịch câu sau sang tiếng Trung.",
       "explanation": "Nói về thói quen học tập, có thể lược đối tượng.",
       "answer": {
-        "cn": "我每天都提前预习。",
-        "pinyin": "wǒ měitiān dōu tíqián yùxí.",
-        "vi": "Ngày nào tôi cũng xem bài trước."
+        "cn": "我每天上课前都预习。",
+        "pinyin": "wǒ měitiān shàngkè qián dōu yùxí.",
+        "vi": "Ngày nào tôi cũng chuẩn bị bài trước khi lên lớp."
       }
     },
     {
