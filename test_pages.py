@@ -32,6 +32,7 @@ class Pages(unittest.TestCase):
             "catalog.js",
             "practice.js",
             "speech.js",
+            "speaking.js",
         ]:
             shutil.copy(f, self.root / f)
         for folder in ["data", "schemas", "templates"]:
@@ -870,3 +871,174 @@ class Pages(unittest.TestCase):
         self.assertTrue(reopened.is_visible(".hintTerm strong"))
         self.assertFalse(reopened.is_visible(".hintTerm [data-part=pinyin]"))
         self.assertTrue(reopened.is_visible(".hintTerm [data-part=vi]"))
+
+    def test_speaking_bank_and_import(self):
+        t = self.t
+        start = """()=>{switchMode('practice');setExerciseType('speaking')}"""
+        t.evaluate(start)
+        for width in (430, 1440):
+            t.set_viewport_size({"width": width, "height": 932})
+            counts = t.evaluate(
+                """dark=>{
+              document.documentElement.classList.toggle('dark',dark);
+              const visible=e=>!!e.getClientRects().length;
+              return lessons.map(l=>{
+                selectLesson(l.id);
+                const bank=speaking.questions(l);
+                for(const q of bank){
+                  for(const t of [q.answer,...q.alternatives]){
+                    if(speaking.evaluate(q,' '+t.cn+'。').status!=='ok')throw Error(t.cn);
+                  }
+                  if(q.level===3&&!q.alternatives.length)throw Error(q.id);
+                }
+                for(const level of [1,2,3,0]){
+                  $('oralLevel').value=level;$('oralCount').value=0;$('oralStart').click();
+                  const prompt=document.querySelector('.oral h3');
+                  const root=document.querySelector('.oral .translationHelp');
+                  const boxes=[...root.querySelectorAll('input')];
+                  if(boxes.length!==3||!root.querySelector('.hintTerm'))throw Error(prompt.textContent);
+                  for(let m=0;m<8;m++){
+                    boxes.forEach((b,i)=>{if(b.checked!==!!(m&(1<<i)))b.click()});
+                    const [cn,p,v]=root.querySelector('.hintTerm').children;
+                    if(visible(cn)!==!(m&4)||visible(p)!==!(m&5)||visible(v)!==!(m&6)||
+                      !boxes.every(visible)||!visible(prompt)||document.body.scrollWidth>innerWidth)
+                      throw Error([level,m,document.body.scrollWidth]);
+                  }
+                }
+                return new Set(bank.map(q=>q.w.id)).size
+              })
+            }""",
+                width == 430,
+            )
+            self.assertEqual(counts, [26, 30, 34])
+        t.evaluate("openImportModal()")
+        doc = json.loads(Path("templates/lesson-template.json").read_text())
+        t.fill("#rawVocabInput", json.dumps(doc))
+        t.click('[onclick="processImportedLesson()"]')
+        t.evaluate(start)
+        self.assertEqual(
+            t.evaluate(
+                """()=>[...new Set(speaking.questions(current()).map(q=>q.level))].sort()"""
+            ),
+            [1, 2, 3],
+        )
+        self.assertTrue(
+            t.evaluate(
+                """()=>speaking.questions({...current(),exercises:[]}).some(q=>q.level===3)"""
+            )
+        )
+        t.select_option("#oralLevel", "3")
+        t.click("#oralStart")
+        self.assertIn("Bạn cùng phòng", t.inner_text(".oral h3"))
+        t.reload()
+        t.evaluate("studioReady")
+        t.evaluate(start)
+        self.assertTrue(t.is_checked(".oral [data-mask=all]"))
+
+    def test_speaking_sessions(self):
+        # Inject browser events to check state management, not acoustic quality.
+        t = self.t
+        t.evaluate("""()=>{
+            window.SpeechRecognition=undefined;
+            window.webkitSpeechRecognition=class{
+              start(){window.rec=this;this.onstart()}
+              stop(){this.onend()}
+              abort(){this.aborted=true}
+              say(text){this.onresult({results:[[{transcript:text}]]})}
+            };
+            window.samples=0;window.speakChinese=()=>samples++;
+            switchMode('practice');setExerciseType('speaking');selectLesson(1);
+        }""")
+        t.select_option("#oralLevel", "3")
+        t.click("#oralStart")
+        for error in ("no-speech", "not-allowed", "network", "audio-capture"):
+            t.click("#oralMic")
+            self.assertEqual(t.evaluate("rec.lang"), "zh-CN")
+            self.assertIn("Đang nghe", t.inner_text("#oralState"))
+            t.evaluate("error=>rec.onerror({error})", error)
+            self.assertIn("Không tính điểm", t.inner_text("#oralState"))
+            self.assertFalse(t.inner_text("#oralFeedback"))
+        t.click("#oralMic")
+        t.click("#oralMic")
+        self.assertIn("Không tính điểm", t.inner_text("#oralState"))
+        for answer in ["trọng tâm", "你好", "alternative"]:
+            t.click("#oralMic")
+            raw = t.evaluate(
+                """s=>{
+              const q=speaking.questions(current()).find(q=>q.prompt===document.querySelector('.oral h3').textContent);
+              const raw=s==='alternative'?q.alternatives[0].cn:s==='你好'?s:q.w.word;
+              rec.say(raw);return raw
+            }""",
+                answer,
+            )
+            self.assertIn("Đang xử lý", t.inner_text("#oralState"))
+            t.evaluate("rec.onend()")
+            self.assertEqual(t.inner_text("#oralFeedback strong"), raw)
+            self.assertEqual(
+                "100%" in t.inner_text("#oralFeedback"), answer == "alternative"
+            )
+        t.click("#oralNext")
+        prompt = t.inner_text(".oral h3")
+        t.click("#oralMic")
+        t.evaluate(
+            "window.oldRec=rec;selectLesson(2);oldRec.say('你好');oldRec.onend()"
+        )
+        self.assertTrue(t.evaluate("oldRec.aborted"))
+        self.assertFalse(t.inner_text("#oralFeedback"))
+        t.evaluate("selectLesson(1)")
+        self.assertEqual(t.inner_text(".oral h3"), prompt)
+        t.click("#oralMic")
+        t.evaluate("rec.say('你好');rec.onend()")
+        self.assertIn("Cần đối chiếu", t.inner_text("#oralFeedback"))
+        self.assertEqual(t.evaluate("samples"), 0)
+        t.click("#oralListen")
+        self.assertEqual(t.evaluate("samples"), 1)
+        t.click("#oralNext")
+        self.assertIn("50%", t.inner_text("#oralBody"))
+        t.reload()
+        t.evaluate("studioReady")
+        t.evaluate("switchMode('practice');setExerciseType('speaking');selectLesson(1)")
+        t.click("#oralRetry")
+        self.assertEqual(t.inner_text(".oral h3"), prompt)
+        t.evaluate(
+            "window.SpeechRecognition=window.webkitSpeechRecognition=undefined;setExerciseType('speaking')"
+        )
+        self.assertTrue(t.is_disabled("#oralMic"))
+        t.fill("#oralText input", "你好")
+        t.click("#oralText button")
+        t.click("#oralNext")
+        self.assertIn("Luyện dịch bằng văn bản", t.inner_text("#oralBody"))
+        self.assertNotIn("Luyện nói ·", t.inner_text("#oralBody"))
+
+    def test_speaking_optional_recording(self):
+        browser = self.pw.chromium.launch(
+            executable_path="/usr/bin/chromium",
+            args=[
+                "--use-fake-device-for-media-stream",
+                "--use-fake-ui-for-media-stream",
+            ],
+        )
+        self.addCleanup(browser.close)
+        self.browser = browser
+        t = self.page()
+        t.evaluate("""()=>{
+          window.SpeechRecognition=class{
+            start(){this.onstart()}
+            stop(){this.onend()}
+            abort(){}
+          };
+          switchMode('practice');setExerciseType('speaking');
+        }""")
+        t.check("#oralRecord")
+        for _ in range(2):
+            t.click("#oralMic")
+            t.wait_for_timeout(850)
+            t.click("#oralMic")
+            t.wait_for_selector("#oralClip:visible")
+            self.assertTrue(
+                t.evaluate(
+                    "document.querySelector('#oralClip audio').src.startsWith('blob:')"
+                )
+            )
+            t.click("#oralNext")
+            self.assertFalse(t.is_visible("#oralClip"))

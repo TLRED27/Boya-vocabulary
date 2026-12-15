@@ -11,6 +11,7 @@ FILES = (
     "catalog.js",
     "practice.js",
     "speech.js",
+    "speaking.js",
     "studio.js",
     "schemas/lesson.schema.json",
     "templates/lesson-template.json",
