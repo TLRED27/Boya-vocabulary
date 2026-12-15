@@ -27,7 +27,7 @@ Bài 2 được đối chiếu trực tiếp với hình ảnh trong PDF. Từ l
 
 ## Tạo bài bằng ChatGPT bên ngoài
 
-Xem [hướng dẫn, câu lệnh và quy tắc dữ liệu](CHATGPT.md). Thử nhập [example.json](example.json) ở trình duyệt mới. Xóa bài mẫu rồi thử lại sau khi bỏ khóa exercises để kiểm tra tạo bài tập tự động.
+Xem [hướng dẫn, câu lệnh và quy tắc dữ liệu](docs/IMPORT_GUIDE.md). Thử nhập [templates/lesson-template.json](templates/lesson-template.json) ở trình duyệt mới. Mở **11 dạng bài**, chọn nguồn biên soạn để thử từng câu. Chuyển sang nguồn tự tạo ở bài 1 và bài 2 để kiểm tra cả 11 dạng.
 
 ## Kiểm thử tự động cho người phát triển
 

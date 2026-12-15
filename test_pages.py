@@ -30,11 +30,11 @@ class Pages(unittest.TestCase):
             "tailwind.css",
             "studio.js",
             "catalog.js",
-            "lesson.schema.json",
-            "example.json",
+            "practice.js",
         ]:
             shutil.copy(f, self.root / f)
-        shutil.copytree("lessons", self.root / "lessons")
+        for folder in ["data", "schemas", "templates"]:
+            shutil.copytree(folder, self.root / folder)
         server = http.server.ThreadingHTTPServer(
             ("127.0.0.1", 0), functools.partial(StaticHandler, directory=directory.name)
         )
@@ -74,7 +74,7 @@ class Pages(unittest.TestCase):
         self.assertEqual(t.evaluate("lessons.map(l=>l.words.length)"), [26, 30])
         t.evaluate("openImportModal()")
         self.assertFalse(t.is_visible("#pdfOptions"))
-        data = json.loads(Path("example.json").read_text())
+        data = json.loads(Path("templates/lesson-template.json").read_text())
         del data["exercises"]
         t.fill("#rawVocabInput", json.dumps(data))
         t.click('[onclick="processImportedLesson()"]')
@@ -104,14 +104,22 @@ class Pages(unittest.TestCase):
                 "JSON.parse(localStorage.getItem(KEY)).lessons[1].edited===false"
             )
         )
-        index = self.root / "lessons/index.json"
-        keys = json.loads(index.read_text())
-        keys.append("new")
-        shutil.copy("example.json", self.root / "lessons/new.json")
-        index.write_text(json.dumps(keys))
-        second = self.root / "lessons/boya-02.json"
+        index = self.root / "data/lessons.json"
+        manifest = json.loads(index.read_text())
+        template = json.loads(Path("templates/lesson-template.json").read_text())
+        manifest.append(
+            dict(
+                id=template["lessonId"], file="lesson-new.json", title=template["title"]
+            )
+        )
+        shutil.copy(
+            "templates/lesson-template.json", self.root / "data/lesson-new.json"
+        )
+        keys = [item["id"] for item in manifest]
+        second = self.root / "data/lesson-02.json"
         doc = json.loads(second.read_text())
-        doc["title"] = "Bài 2 cập nhật"
+        doc["title"] = manifest[1]["title"] = "Bài 2 cập nhật"
+        index.write_text(json.dumps(manifest))
         second.write_text(json.dumps(doc))
         t.reload()
         t.evaluate("studioReady")
@@ -135,9 +143,12 @@ class Pages(unittest.TestCase):
         self.assertEqual(t.evaluate("lessons.length"), 3)
 
     def test_schema_and_errors(self):
-        schema = json.loads(Path("lesson.schema.json").read_text())
+        schema = json.loads(Path("schemas/lesson.schema.json").read_text())
         jsonschema.Draft202012Validator.check_schema(schema)
-        for path in [Path("example.json"), *Path("lessons").glob("boya-*.json")]:
+        for path in [
+            Path("templates/lesson-template.json"),
+            *Path("data").glob("lesson-*.json"),
+        ]:
             jsonschema.validate(json.loads(path.read_text()), schema)
         t = self.t
         t.evaluate("openImportModal()")
@@ -149,7 +160,7 @@ class Pages(unittest.TestCase):
             "invalid-answer",
             "focus",
         ]:
-            data = json.loads(Path("example.json").read_text())
+            data = json.loads(Path("templates/lesson-template.json").read_text())
             w = data["words"][0]
             if kind == "missing":
                 del w["core"]
@@ -160,9 +171,9 @@ class Pages(unittest.TestCase):
             if kind == "typo":
                 w["pinying"] = "rìjì"
             if kind == "invalid-answer":
-                data["exercises"][1]["options"][1]["correct"] = True
+                data["exercises"][1]["answer"]["cn"] = "学习"
             if kind == "focus":
-                data["exercises"][0]["focus"] = "学习"
+                data["exercises"][0]["related"] = ["unknown"]
             t.fill("#rawVocabInput", json.dumps(data))
             t.click('[onclick="processImportedLesson()"]')
             self.assertTrue(t.is_visible("#importModal"))
@@ -172,11 +183,12 @@ class Pages(unittest.TestCase):
         t = self.t
         t.evaluate("grade(current().words[0],true)")
         before = t.evaluate("localStorage.getItem(KEY)")
-        folder = self.root / "lessons"
-        shutil.copy(folder / "boya-01.json", folder / "duplicate.json")
-        index = folder / "index.json"
+        folder = self.root / "data"
+        index = folder / "lesson-02.json"
         original = index.read_text()
-        index.write_text(json.dumps(json.loads(original) + ["duplicate"]))
+        doc = json.loads(original)
+        doc["words"][1]["word"] = "商场"
+        index.write_text(json.dumps(doc))
         t.reload()
         t.evaluate("studioReady")
         self.assertIn("trùng từ", t.inner_text("#loading"))
@@ -185,3 +197,183 @@ class Pages(unittest.TestCase):
         t.reload()
         t.evaluate("studioReady")
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 1)
+
+    def test_drills(self):
+        t = self.t
+        for lesson in [1, 2]:
+            t.evaluate("id=>selectLesson(id)", lesson)
+            self.assertTrue(
+                t.evaluate(
+                    'Object.keys(drillNames).every(type=>drillPool(type,"auto").length>0)'
+                )
+            )
+            t.locator("summary").first.click()
+            self.assertIn("Cụm từ", t.locator("details").first.inner_text())
+            self.assertIn("Phân biệt", t.locator("details").first.inner_text())
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", Path("templates/lesson-template.json").read_text())
+        t.click('[onclick="processImportedLesson()"]')
+        t.click("#drills")
+        t.select_option("#drillSource", "authored")
+        tasks = json.loads(Path("templates/lesson-template.json").read_text())[
+            "exercises"
+        ]
+        self.assertEqual(len(set(q["type"] for q in tasks)), 11)
+        for q in tasks:
+            kind = q["type"]
+            t.select_option("#drillType", kind)
+            self.assertEqual(t.inner_text("#drillResult"), "")
+            if "options" in q:
+                answer = next(
+                    i
+                    for i, o in enumerate(q["options"])
+                    if o["cn"] == q["answer"]["cn"]
+                )
+                t.click("#choice" + str(answer))
+            else:
+                if "parts" in q:
+                    for part in q["parts"]:
+                        t.locator("#drillInput").get_by_role(
+                            "button", name=part["cn"], exact=True
+                        ).click()
+                else:
+                    if kind == "dictation":
+                        self.assertNotIn(q["answer"]["cn"], t.inner_text("#drillTask"))
+                    field = {"pinyin": "pinyin", "zh_vi": "vi"}.get(kind, "cn")
+                    t.fill("#written", q["answer"][field])
+                t.click("#markDrill")
+            self.assertIn("Chính xác", t.inner_text("#drillResult"), kind)
+            self.assertIn(q["answer"]["pinyin"], t.inner_text("#drillResult"))
+        self.assertEqual(t.evaluate("record(current().words[0]).ok"), 11)
+
+    def test_update_and_export(self):
+        t = self.t
+        t.evaluate("grade(current().words[0],true)")
+        before = t.evaluate("record(current().words[0])")
+        data = json.loads(Path("data/lesson-01.json").read_text())
+        data["words"][0]["word"] = "商场（测试）"
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", json.dumps(data))
+        t.click('[onclick="processImportedLesson()"]')
+        self.assertTrue(t.is_visible("#importModal"))
+        t.click("#previewRows")
+        self.assertIn("Giữ 26 ID", t.inner_text("#reviewRows"))
+        t.click("#updateImport")
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertEqual(
+            t.evaluate("current().words[0].word"), data["words"][0]["word"]
+        )
+        self.assertEqual(t.evaluate("record(current().words[0])"), before)
+        t.click("#manage")
+        with t.expect_download() as dl:
+            t.click("#exportLesson")
+        exported = json.loads(dl.value.path().read_text())
+        jsonschema.validate(
+            exported, json.loads(Path("schemas/lesson.schema.json").read_text())
+        )
+        self.assertEqual(exported["exercises"], data["exercises"])
+        self.assertEqual(
+            exported["words"][10]["mistakes"], data["words"][10]["mistakes"]
+        )
+        self.assertEqual(exported["words"][0]["uses"], data["words"][0]["uses"])
+
+    def test_local_then_published(self):
+        t = self.t
+        source = Path("templates/lesson-template.json")
+        doc = json.loads(source.read_text())
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", source.read_text())
+        t.click('[onclick="processImportedLesson()"]')
+        t.evaluate("grade(current().words[0],false)")
+        first = t.evaluate("record(current().words[0])")
+        doc["title"] = "Đã phát hành"
+        folder = self.root / "data"
+        (folder / "lesson-03.json").write_text(json.dumps(doc))
+        manifest = folder / "lessons.json"
+        manifest.write_text(
+            json.dumps(
+                json.loads(manifest.read_text())
+                + [dict(id=doc["lessonId"], file="lesson-03.json", title=doc["title"])]
+            )
+        )
+        for _ in range(2):
+            t.reload()
+            t.evaluate("studioReady")
+            self.assertEqual(t.evaluate("lessons.length"), 3)
+            self.assertEqual(t.evaluate("lessons[2].title"), doc["title"])
+            self.assertEqual(t.evaluate("record(lessons[2].words[0])"), first)
+        t.click("#published")
+        t.click("#private-sample-01")
+        self.assertIn("Ghi chép", t.evaluate("current().title"))
+        self.assertEqual(t.evaluate("record(current().words[0])"), first)
+        t.click("#published")
+        t.click("#reset-sample-01")
+        self.assertEqual(t.evaluate("current().title"), doc["title"])
+
+    def test_desktop_autogenerated_and_source(self):
+        t = self.t
+        t.set_viewport_size({"width": 1440, "height": 900})
+        for i in [0, 1]:
+            t.locator("#lessonTabsContainer button").nth(i).click()
+            self.assertIn("·", t.inner_text("#scopeDescription"))
+            self.assertEqual(t.evaluate("document.body.scrollWidth"), 1440)
+            t.click("#drills")
+            t.select_option("#drillSource", "auto")
+            for kind in t.evaluate("Object.keys(drillNames)"):
+                t.select_option("#drillType", kind)
+                self.assertTrue(t.locator("#drillInput").is_visible(), kind)
+                self.assertEqual(t.inner_text("#drillResult"), "")
+            t.select_option("#drillType", "pinyin")
+            t.fill("#written", t.evaluate("current().words[0].pinyin"))
+            t.click("#markDrill")
+            self.assertIn("Chính xác", t.inner_text("#drillResult"))
+            t.keyboard.press("Escape")
+        t.set_viewport_size({"width": 430, "height": 932})
+        t.click("#drills")
+        self.assertTrue(
+            t.evaluate(
+                "document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth"
+            )
+        )
+
+    def test_prior_format_and_invalid_utf8(self):
+        t = self.t
+        t.evaluate("openImportModal()")
+        t.set_input_files(
+            "#upload",
+            dict(
+                name="invalid.json",
+                mimeType="application/json",
+                buffer=bytes([255, 255]),
+            ),
+        )
+        t.wait_for_function(
+            "document.querySelector('#importHint').textContent.includes('UTF-8')"
+        )
+        legacy = {
+            "format": "boya-2",
+            "title": "Bản trước",
+            "words": [
+                {
+                    "word": "日记",
+                    "pos": "Danh từ",
+                    "meaning": "nhật ký",
+                    "pinyin": "rìjì",
+                    "core": "Ghi lại theo ngày.",
+                    "uses": json.loads(
+                        Path("templates/lesson-template.json").read_text()
+                    )["words"][0]["uses"],
+                }
+            ],
+            "exercises": [],
+        }
+        t.fill("#rawVocabInput", json.dumps(legacy))
+        t.click('[onclick="processImportedLesson()"]')
+        self.assertEqual(t.evaluate("current().title"), legacy["title"])
+        t.evaluate("grade(current().words[0],true)")
+        saved = t.evaluate("current().words[0].id")
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertEqual(t.evaluate("lessons[2].words[0].id"), saved)
+        self.assertEqual(t.evaluate("record(lessons[2].words[0]).ok"), 1)

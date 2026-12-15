@@ -30,14 +30,15 @@ def capabilities():
     return {"backend": bool(TOKEN), "ai": bool(TOKEN and os.getenv("OPENAI_API_KEY"))}
 
 
-@app.get("/lessons/{name}")
-def lesson_asset(name: str):
+@app.get("/{folder}/{name}")
+def lesson_asset(folder: str, name: str):
     if (
-        not re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.json", name)
-        or not (ROOT / "lessons" / name).is_file()
+        folder not in ("data", "templates", "schemas")
+        or not re.fullmatch(r"[a-z0-9][a-z0-9_.-]*\.json", name)
+        or not (ROOT / folder / name).is_file()
     ):
         return JSONResponse({}, 404)
-    return FileResponse(ROOT / "lessons" / name, headers={"Cache-Control": "no-cache"})
+    return FileResponse(ROOT / folder / name, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/{name}")
@@ -46,9 +47,8 @@ def asset(name: str = "index.html"):
     if name not in (
         "index.html",
         "studio.js",
-        "lesson.schema.json",
+        "practice.js",
         "catalog.js",
-        "example.json",
         "studio.css",
         "tailwind.css",
     ):

@@ -38,7 +38,8 @@ function detailsFor(w) {
     .slice(9)
     .filter((k) => w[k])
     .map((k) => `<p><b>${fields[k]}</b>\n${escapeHTML(w[k])}</p>`);
-  return (lessonNotes || rows.length) && !hideMeaning && !hidePinyin
+  rows.push(deepNotes(w));
+  return (lessonNotes || rows.some(Boolean)) && !hideMeaning && !hidePinyin
     ? `<details><summary>Học sâu</summary>${lessonNotes}${rows.join("")}</details>`
     : "";
 }
@@ -72,7 +73,7 @@ function wordData(w, legacy = false) {
         result.pos && result.core && tone(result.pinyin),
         "Thiếu từ loại, nghĩa cốt lõi hoặc Pinyin có dấu: " + w.word,
       );
-    const ex = result.uses[0].examples[0];
+    const ex = w.example ? triple(w.example) : result.uses[0].examples[0];
     if (!result.exampleCn)
       Object.assign(result, {
         exampleCn: ex.cn,
@@ -80,6 +81,19 @@ function wordData(w, legacy = false) {
         exampleVi: ex.vi,
       });
     if (!result.naturalUsage) result.naturalUsage = result.uses[0].context;
+  }
+  for (const key of [
+    "id",
+    "order",
+    "collocations",
+    "grammar",
+    "comparisons",
+    "mistakes",
+    "notes",
+  ]) {
+    if (w[key] === undefined) continue;
+    checkShape(w[key], lessonSchema.$defs.word.properties[key], key);
+    result[key] = w[key];
   }
   return result;
 }
@@ -105,8 +119,25 @@ function validate(data) {
       id: l.id,
       title: l.title,
       level: clean(l.level),
-      ...(l.key ? { key: l.key, edited: l.edited } : {}),
-      words: l.words.map((w) => wordData(w, true)),
+      ...(l.key
+        ? {
+            key: l.key,
+            edited: l.edited,
+            revision: catalog.get(l.key)?.revision,
+            privateCopy: l.privateCopy,
+          }
+        : {}),
+      ...lessonInfo(l),
+      words: l.words.map((w, i) =>
+        wordData(
+          {
+            ...w,
+            order: w.order ?? i + 1,
+            id: w.id ?? "local-" + crypto.randomUUID(),
+          },
+          true,
+        ),
+      ),
       exercises: validateExercises(l.exercises ?? [], l.words),
     };
   });
@@ -119,6 +150,23 @@ function validate(data) {
       "Thống kê không hợp lệ",
     );
     records[k] = r;
+  }
+  const wordIds = new Set(),
+    lessonIds = new Set();
+  for (const lesson of list) {
+    if (lesson.lessonId) {
+      check(!lessonIds.has(lesson.lessonId), "Trùng ID bài " + lesson.lessonId);
+      lessonIds.add(lesson.lessonId);
+    }
+    for (const w of lesson.words) {
+      check(!wordIds.has(w.id), "Trùng ID từ " + w.id);
+      wordIds.add(w.id);
+      const old = identity(w.word);
+      if (!records[w.id] && records[old]) {
+        records[w.id] = records[old];
+        delete records[old];
+      }
+    }
   }
   return { version: 2, lessons: list, records, hidden: data.hidden };
 }
@@ -157,7 +205,9 @@ function localSnapshot(data) {
   return JSON.stringify({
     ...data,
     lessons: data.lessons.map((l) =>
-      l.key && l.edited === false ? { id: l.id, key: l.key, edited: false } : l,
+      l.key && l.edited === false
+        ? { id: l.id, key: l.key, edited: false, privateCopy: l.privateCopy }
+        : l,
     ),
   });
 }
@@ -222,8 +272,11 @@ function editLesson(index) {
             `<label>${label}<textarea rows="${["usage", "compare", "errors"].includes(k) ? 3 : 1}" id="f_${k}">${escapeHTML(w[k] || "")}</textarea></label>`,
         )
         .join("") +
-        (w.uses
-          ? `<label>Cách dùng chi tiết (JSON)<textarea id="structured" rows="9">${escapeHTML(JSON.stringify(w.uses, null, 2))}</textarea></label>`
+        (w.uses || l.lessonId
+          ? `<label>Cách dùng chi tiết (JSON)<textarea id="structured" rows="9">${escapeHTML(JSON.stringify(w.uses || [], null, 2))}</textarea></label>`
+          : "") +
+        (l.lessonId
+          ? `<label>Chi tiết bổ sung (JSON)<textarea id="extras" rows="8">${escapeHTML(JSON.stringify(Object.fromEntries(extraKeys.map((k) => [k, w[k] || []])), null, 2))}</textarea></label>`
           : "") +
         button("apply", "Lưu từ", true) +
         (w.word ? button("remove", "Xóa từ") : ""),
@@ -244,7 +297,18 @@ function editLesson(index) {
         ),
         "Từ đã tồn tại",
       );
-      if (w.uses) {
+      if (l.lessonId) {
+        const extras = JSON.parse($("extras").value);
+        check(
+          Object.keys(extras).every((k) => extraKeys.includes(k)),
+          "Trường chi tiết không hỗ trợ",
+        );
+        for (const k of extraKeys) {
+          checkShape(extras[k], lessonSchema.$defs.word.properties[k], k);
+          next[k] = extras[k];
+        }
+      }
+      if (w.uses || (l.lessonId && $("structured").value.trim() !== "[]")) {
         next.uses = validateUses(JSON.parse($("structured").value));
         check(
           next.core &&
@@ -259,7 +323,12 @@ function editLesson(index) {
       if (w.word !== next.word)
         for (const q of l.exercises)
           if (q.focus === w.word) q.focus = next.word;
-      l.words[index] = next;
+      l.words[index] = {
+        ...w,
+        ...next,
+        id: w.id || (l.lessonId || "local") + "-" + crypto.randomUUID(),
+        order: w.order ?? Math.max(...l.words.map((x) => x.order)) + 1,
+      };
       update();
     });
     if (w.word)
@@ -267,7 +336,9 @@ function editLesson(index) {
         check(l.words.length > 1, "Hãy xóa cả bài nếu chỉ còn một từ.");
         if (confirm("Xóa " + w.word + "?")) {
           l.words.splice(index, 1);
-          l.exercises = l.exercises.filter((q) => q.focus !== w.word);
+          l.exercises = l.exercises.filter(
+            (q) => q.focus !== w.word && !q.related?.includes(w.id),
+          );
           update();
         }
       });
@@ -276,6 +347,7 @@ function editLesson(index) {
   panel(
     "Quản lý bài đang chọn",
     `<label>Tên bài<input id="name" value="${escapeHTML(l.title)}"></label>` +
+      (l.lessonId ? button("exportLesson", "Xuất bài JSON") : "") +
       button("rename", "Đổi tên") +
       button("delete", "Xóa bài") +
       button("add", "Thêm từ", true) +
@@ -284,6 +356,7 @@ function editLesson(index) {
       "<hr>" +
       button("undo", "Khôi phục bản trước lần sửa gần nhất"),
   );
+  if (l.lessonId) bind("exportLesson", () => exportLesson(l));
   bind("undo", () => {
     const previous = localStorage.getItem(KEY + "_previous");
     check(previous, "Chưa có bản trước");
@@ -388,6 +461,15 @@ function parseWords(raw) {
       );
     });
 }
+async function decodeText(file) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(
+      await file.arrayBuffer(),
+    );
+  } catch {
+    throw Error("Không đọc được tệp. Hãy lưu lại với mã hóa UTF-8.");
+  }
+}
 async function handleFileUpload(e) {
   const f = e.target.files[0];
   if (!f) return;
@@ -413,12 +495,13 @@ async function handleFileUpload(e) {
         "&scan=" +
         $("scan").checked;
     }
+    $("updateImport").hidden = true;
     $("reviewRows").replaceChildren();
     $("ocrInfo").textContent = "";
     const before = $("rawVocabInput").value;
     $("importHint").textContent = "Đang đọc…";
     const raw = /\.(txt|csv|json)$/i.test(f.name)
-      ? await f.text()
+      ? await decodeText(f)
       : await request(route, f);
     check(
       before === $("rawVocabInput").value,
@@ -451,10 +534,52 @@ async function handleFileUpload(e) {
     $("importHint").scrollIntoView({ block: "center" });
   }
 }
-function processImportedLesson() {
+function processImportedLesson(update = false) {
   try {
     const raw = $("rawVocabInput").value.trim();
     const { rows, meta, exercises } = readLesson(raw);
+    const target =
+      meta.lessonId && lessons.find((l) => l.lessonId === meta.lessonId);
+    if (update) {
+      check(
+        target && previewed === raw,
+        "Hãy xem trước lại nội dung cập nhật.",
+      );
+      verifyUpdate(target, rows);
+      if (
+        !confirm(
+          "Thay nội dung “" +
+            target.title +
+            "” trên thiết bị này? Các từ cùng ID giữ tiến độ. Bản trước được lưu để hoàn tác.",
+        )
+      )
+        return;
+      const next = {
+        ...target,
+        ...lessonInfo(meta),
+        title: clean($("newLessonTitle").value) || meta.title,
+        level: meta.level || meta.source.pages,
+        words: rows,
+        exercises,
+        edited: true,
+      };
+      replaceData(
+        {
+          ...state,
+          lessons: lessons.map((l) => (l.id === target.id ? next : l)),
+        },
+        target.id,
+        true,
+      );
+      closeImportModal();
+      $("rawVocabInput").value = $("newLessonTitle").value = "";
+      $("reviewRows").replaceChildren();
+      return;
+    }
+    check(
+      !target,
+      "ID bài đã tồn tại. Hãy xem trước và chọn Cập nhật theo ID nếu muốn thay bài.",
+    );
     const seen = new Set(
       lessons.flatMap((l) => l.words.map((w) => identity(w.word))),
     );
@@ -471,10 +596,7 @@ function processImportedLesson() {
     const id = Math.max(...lessons.map((l) => l.id)) + 1;
     const title =
       clean($("newLessonTitle").value) || clean(meta.title) || "Bài " + id;
-    if (
-      rows.length !== words.length &&
-      (meta.format === "boya-2" || exercises.length)
-    )
+    if (rows.length !== words.length && (meta.format || exercises.length))
       throw Error("Có từ trùng. Dùng xem trước để sửa, chưa lưu bài.");
 
     replaceData(
@@ -482,7 +604,14 @@ function processImportedLesson() {
         ...state,
         lessons: [
           ...lessons,
-          { id, title, level: clean(meta.level) || "Tự học", words, exercises },
+          {
+            id,
+            title,
+            ...lessonInfo(meta),
+            level: clean(meta.level) || "Tự học",
+            words,
+            exercises,
+          },
         ],
       },
       id,
@@ -518,7 +647,7 @@ bind("theme", () =>
 );
 // Lịch ôn tính theo từng từ, độc lập với thứ tự bài.
 const record = (w) =>
-  state.records[identity(w.word)] || { ok: 0, wrong: 0, due: 0, level: 0 };
+  state.records[w.id] || { ok: 0, wrong: 0, due: 0, level: 0 };
 function grade(w, correct) {
   const r = record(w),
     level = correct ? Math.min(6, r.level + 1) : 0;
@@ -527,7 +656,7 @@ function grade(w, correct) {
     ...state,
     records: {
       ...state.records,
-      [identity(w.word)]: {
+      [w.id]: {
         level,
         due,
         ok: r.ok + Number(correct),
@@ -833,6 +962,7 @@ function validateUses(uses) {
 }
 function validateExercises(list, words) {
   check(Array.isArray(list), "Bài tập phải là mảng");
+  if (list.some((q) => q?.related)) return validateTasks(list, words);
   return list.map((q) => {
     const focus = clean(q.focus),
       explanation = clean(q.explanation);
@@ -913,13 +1043,49 @@ function validateExercises(list, words) {
   });
 }
 function readLesson(raw) {
-  const meta = raw.startsWith("{") ? JSON.parse(raw) : {};
-  if (
-    meta.format !== undefined ||
-    meta.exercises !== undefined ||
-    meta.words?.some?.((w) => w?.uses !== undefined)
-  )
+  let meta = {};
+  if (/^[{\[]/.test(raw)) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) meta = parsed;
+    } catch (err) {
+      throw Error(
+        "JSON không hợp lệ. Kiểm tra dấu phẩy, ngoặc và dấu nháy kép. " +
+          err.message,
+      );
+    }
+  }
+  if (meta.format === "boya-3") {
     checkShape(meta);
+    const seen = new Set(),
+      ids = new Set(),
+      orders = new Set();
+    const rows = meta.words
+      .map((w) => {
+        check(!seen.has(identity(w.word)), "Trùng từ " + w.word);
+        check(
+          !ids.has(w.id) && w.id.startsWith(meta.lessonId + "-"),
+          "ID từ trùng hoặc sai tiền tố: " + w.id,
+        );
+        check(!orders.has(w.order), "Trùng thứ tự từ " + w.order);
+        seen.add(identity(w.word));
+        ids.add(w.id);
+        orders.add(w.order);
+        return wordData(w);
+      })
+      .sort((a, b) => a.order - b.order);
+    return {
+      meta,
+      rows,
+      exercises: validateTasks(meta.exercises ?? [], rows, meta.lessonId),
+    };
+  }
+  check(
+    !meta.lessonId &&
+      !meta.source &&
+      !meta.words?.some?.((w) => w.id || w.order || w.collocations),
+    "Thiếu format boya-3 hoặc sai phiên bản",
+  );
   const rows = parseWords(raw);
   check(rows.length, "Bài chưa có từ");
   check(!meta.format || meta.format === "boya-2", "Phiên bản JSON chưa hỗ trợ");
@@ -954,15 +1120,50 @@ bind("published", () => {
           lesson.words.length +
           " từ</p>" +
           button("go-" + key, local ? "Mở bài" : "Hiện lại bài", true) +
-          (local?.edited ? button("reset-" + key, "Dùng bản GitHub") : "")
+          (local?.edited ? button("reset-" + key, "Dùng bản GitHub") : "") +
+          (local?.privateCopy
+            ? button("private-" + key, "Mở lại bản riêng")
+            : "")
         );
       }).join(""),
   );
   for (const [key, lesson] of catalog) {
     const local = lessons.find((l) => l.key === key);
+    if (local?.privateCopy)
+      bind("private-" + key, () => {
+        if (
+          !confirm(
+            "Chuyển sang bản riêng đã lưu? Bạn có thể trở lại bản GitHub từ thư viện.",
+          )
+        )
+          return;
+        const copy = {
+          ...local.privateCopy,
+          id: local.id,
+          key,
+          edited: true,
+          revision: lesson.revision,
+          privateCopy: undefined,
+        };
+        replaceData(
+          {
+            ...state,
+            lessons: lessons.map((l) => (l.id === local.id ? copy : l)),
+          },
+          local.id,
+          true,
+        );
+      });
     function restore() {
       const id = local?.id ?? Math.max(...lessons.map((l) => l.id)) + 1;
-      const fresh = { ...lesson, id, edited: false };
+      const fresh = {
+        ...lesson,
+        id,
+        edited: false,
+        privateCopy: local?.edited
+          ? { ...local, privateCopy: undefined }
+          : undefined,
+      };
       replaceData(
         {
           ...state,
@@ -999,13 +1200,45 @@ bind("pages2", () => {
   $("scan").checked = true;
   $("importHint").textContent = "Bây giờ hãy chọn PDF đầy đủ.";
 });
+let previewed = "";
+bind("updateImport", () => processImportedLesson(true));
 function previewRows() {
+  $("updateImport").hidden = true;
+  previewed = "";
   const box = $("reviewRows");
   box.replaceChildren();
   try {
-    const { rows, exercises } = readLesson($("rawVocabInput").value.trim());
+    const raw = $("rawVocabInput").value.trim();
+    const { rows, meta, exercises } = readLesson(raw);
+    const target =
+      meta.lessonId && lessons.find((l) => l.lessonId === meta.lessonId);
+    if (target) {
+      verifyUpdate(target, rows);
+      const old = new Map(target.words.map((w) => [w.id, w]));
+      const retained = rows.filter((w) => old.has(w.id)).length;
+      const changes = rows
+        .filter((w) => old.has(w.id) && old.get(w.id).word !== w.word)
+        .map((w) => old.get(w.id).word + " → " + w.word);
+      const msg = document.createElement("p");
+      msg.textContent =
+        "Cập nhật " +
+        target.title +
+        " · Giữ " +
+        retained +
+        " ID · Thêm " +
+        (rows.length - retained) +
+        " · Bỏ " +
+        (old.size - retained) +
+        " · " +
+        changes.join(", ");
+      box.append(msg);
+      previewed = raw;
+      $("updateImport").hidden = false;
+    }
     const seen = new Set(
-      lessons.flatMap((l) => l.words.map((w) => identity(w.word))),
+      lessons
+        .filter((l) => l !== target)
+        .flatMap((l) => l.words.map((w) => identity(w.word))),
     );
     const header = document.createElement("b");
     header.textContent =
@@ -1026,6 +1259,41 @@ function previewRows() {
       ].join(" ");
       seen.add(identity(w.word));
       box.append(p);
+      if (w.uses) {
+        const detail = document.createElement("details");
+        detail.innerHTML =
+          "<summary>" +
+          w.uses.length +
+          " cách dùng · Xem chi tiết</summary>" +
+          w.uses
+            .map(
+              (u) =>
+                "<p>" +
+                [showTriple(u.phrase), u.context, ...u.examples.map(showTriple)]
+                  .map(escapeHTML)
+                  .join("<br>") +
+                "</p>",
+            )
+            .join("") +
+          deepNotes(w);
+        box.append(detail);
+      }
+    }
+    if (meta.lessonId && exercises.length) {
+      const detail = document.createElement("details");
+      detail.innerHTML =
+        "<summary>Xem bài tập và đáp án</summary>" +
+        exercises
+          .map(
+            (q) =>
+              "<p>" +
+              [q.id, q.question, showTriple(q.answer), q.explanation]
+                .map(escapeHTML)
+                .join("<br>") +
+              "</p>",
+          )
+          .join("");
+      box.append(detail);
     }
   } catch (e) {
     box.textContent = e.message;
@@ -1033,4 +1301,8 @@ function previewRows() {
   box.scrollIntoView({ block: "nearest" });
 }
 bind("previewRows", previewRows);
-$("rawVocabInput").oninput = () => $("reviewRows").replaceChildren();
+$("rawVocabInput").oninput = () => {
+  $("reviewRows").replaceChildren();
+  $("updateImport").hidden = true;
+};
+bind("drills", openDrills);

@@ -1,15 +1,17 @@
 # Boya Vocab Studio 2.0 • Bản phát triển
 
-**[Tạo bài bằng ChatGPT](CHATGPT.md)** · **[JSON mẫu](example.json)** · **[JSON Schema](lesson.schema.json)** · **[Kiểm tra tính năng](TRY.md)**
+**[Câu lệnh ChatGPT](docs/CHATGPT_PROMPT.md)** · **[Nhập bài](docs/IMPORT_GUIDE.md)** · **[JSON mẫu](templates/lesson-template.json)** · **[JSON Schema](schemas/lesson.schema.json)** · **[Kiểm tra tính năng](TRY.md)**
 
 ## Học trên GitHub Pages
 
 Mở trang đã triển khai trên iPhone hoặc máy tính. Chọn bài, mở **Học sâu**, **Luyện tập** hoặc **Ôn tập**. Học, nhập JSON/TXT, chấm bài theo mẫu, thống kê và sao lưu đều chạy ngay trên trình duyệt. Không cần Python, máy chủ cá nhân hay API Key. Phát âm phụ thuộc trình duyệt và giọng hệ thống. Tra Hanzii cần Internet.
 
-- **Bài chung** nằm trong [lessons/](lessons/). [Danh mục](lessons/index.json) trỏ đến từng JSON. Bài mới xuất hiện trên mọi thiết bị khi phiên bản mới đã được triển khai và tải lại. Chỉ đẩy nhánh phát triển sẽ không cập nhật website đang phục vụ từ nhánh khác.
-- **Bài riêng** nhập qua Thêm bài lưu trên trình duyệt. Nút này không ghi vào GitHub. Muốn phát hành cho mọi thiết bị, gửi JSON hoặc TXT cho Codex theo [hướng dẫn](CHATGPT.md).
+- **Bài chung** nằm trong [data/](data/). [Danh mục](data/lessons.json) trỏ đến từng JSON. Bài mới xuất hiện trên mọi thiết bị khi phiên bản mới đã được triển khai và tải lại. Chỉ đẩy nhánh phát triển sẽ không cập nhật website đang phục vụ từ nhánh khác.
+- **Bài riêng** nhập qua Thêm bài lưu trên trình duyệt. Nút này không ghi vào GitHub. Muốn phát hành cho mọi thiết bị, gửi JSON hoặc TXT cho Codex theo [hướng dẫn](docs/IMPORT_GUIDE.md).
 - **Tiến độ riêng** không đi theo GitHub Pages. Dùng Sao lưu và Khôi phục để chuyển thủ công qua iCloud Drive hoặc bật máy chủ riêng tùy chọn. Bản sao lưu bao gồm toàn bộ thư viện. Khôi phục sẽ thay thế dữ liệu cá nhân, không tự gộp. Bài chung chưa chỉnh sửa dùng nội dung mới nhất.
-- Mỗi bài chung đã sửa trên máy được giữ riêng để tránh mất nội dung. **Thư viện GitHub → Dùng bản GitHub** trả bài đó về bản đã phát hành sau khi xác nhận. Bài chung xóa trên máy có thể hiện lại từ thư viện. Bản cũ không đánh dấu chỉnh sửa sẽ được giữ thận trọng như bản cá nhân.
+- Khi nguồn cập nhật, ứng dụng mở bài chung mới và giữ một bản riêng. Chọn **Thư viện GitHub → Mở lại bản riêng** để xem lại. **Thư viện GitHub → Dùng bản GitHub** trả bài đó về bản đã phát hành sau khi xác nhận. Bài chung xóa trên máy có thể hiện lại từ thư viện. Bản cũ không đánh dấu chỉnh sửa sẽ được giữ thận trọng như bản cá nhân.
+
+Định dạng bài học `boya-3` dùng ID ổn định để giữ tiến độ. Phiên bản lưu trữ trên trình duyệt vẫn là v2.
 
 **Giữ dữ liệu cũ.** Dùng cùng trình duyệt, giao thức, tên miền và cổng với trang cũ. Khi chưa có bản v2, ứng dụng đọc bài gốc và `boya_custom_lessons_v1`. Khóa cũ không bị ghi. Nhấn **Sao lưu** để tải JSON trước khi chỉnh sửa, chuyển máy, đổi địa chỉ hay xóa bộ nhớ trình duyệt. V2 ghi vào `boya_studio_v2`. Nếu trình duyệt chặn ghi hoặc dữ liệu hỏng, giữ nguyên bộ nhớ và xuất bản gốc từ trình duyệt trước khi xử lý. Bản 2.0 không đọc được bộ nhớ ở địa chỉ khác.
 
@@ -27,7 +29,7 @@ Ví dụ TXT
 
 ## Tệp triển khai Pages
 
-Phục vụ nguyên cấu trúc tương đối gồm `index.html`, `studio.js`, `catalog.js`, `studio.css`, `tailwind.css`, `example.json`, `lesson.schema.json` và toàn bộ `lessons/`. Không cần bước biên dịch. Tải trang qua HTTPS, không mở trực tiếp bằng file:// vì trình duyệt có thể chặn đọc JSON. Khi đổi lớp Tailwind, có thể tạo lại CSS bằng `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
+Phục vụ nguyên cấu trúc tương đối gồm `index.html`, `studio.js`, `catalog.js`, `practice.js`, `studio.css`, `tailwind.css`, `templates/lesson-template.json`, `schemas/lesson.schema.json` và toàn bộ `data/`. Không cần bước biên dịch. Tải trang qua HTTPS, không mở trực tiếp bằng file:// vì trình duyệt có thể chặn đọc JSON. Khi đổi lớp Tailwind, có thể tạo lại CSS bằng `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
 
 Các chức năng chưa cấu hình được đánh dấu trên trang. Chỉ cần đọc [hướng dẫn Windows](WINDOWS.md) nếu muốn tự chạy máy chủ riêng cho OCR, đồng bộ hoặc AI.
 

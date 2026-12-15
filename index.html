@@ -54,7 +54,7 @@ header{top:env(safe-area-inset-top,0px)}
  </div>
 
  <nav id="studio" aria-label="Studio">
-<button id="published">Thư viện GitHub</button><button id="study">Ôn tập</button><button id="manage">Quản lý bài</button><button id="backup">Sao lưu</button>
+<button id="published">Thư viện GitHub</button><button id="drills">11 dạng bài</button><button id="study">Ôn tập</button><button id="manage">Quản lý bài</button><button id="backup">Sao lưu</button>
 <label>Khôi phục<input hidden id="restore" type="file" accept=".json"></label>
 <button disabled id="cloud" data-label="Đồng bộ">Đồng bộ · tùy chọn</button><button disabled id="assistant" data-label="Trợ lý AI">Trợ lý AI · tùy chọn</button><button id="theme">◐ Sáng / tối</button>
 </nav>
@@ -105,7 +105,7 @@ header{top:env(safe-area-inset-top,0px)}
 <div><div class="flex items-center justify-between mb-1"><label class="block text-xs font-semibold text-slate-700">Dán nội dung từ vựng</label>
    <label class="cursor-pointer text-xs font-semibold text-brand-600">📁 <span id="formats">JSON · TXT · CSV</span><input id="upload" type="file" accept=".txt,.csv,.json" onchange="handleFileUpload(event)" class="hidden"></label></div>
    <p class="text-xs my-2">Mỗi dòng: Hán | Pinyin | Nghĩa | Ví dụ | Dịch | Cách dùng | Emoji | Pinyin ví dụ | Từ loại. <span id="serviceNote">PDF, Word và OCR cần máy chủ riêng.</span></p>
-<button disabled data-label="Tạo bài bằng AI" id="aiImport" class="text-brand-700 text-sm">Tạo bài từ văn bản bằng AI ↗</button> · <a href="example.json" download class="text-sm">Tải JSON mẫu</a> · <a href="lesson.schema.json" download class="text-sm">JSON Schema</a>
+<button disabled data-label="Tạo bài bằng AI" id="aiImport" class="text-brand-700 text-sm">Tạo bài từ văn bản bằng AI ↗</button> · <a href="templates/lesson-template.json" download class="text-sm">Tải JSON mẫu</a> · <a href="schemas/lesson.schema.json" download class="text-sm">JSON Schema</a>
 </div></div><div><p id="ocrInfo" role="status"></p>
 <div id="editSource"><label for="rawVocabInput" class="text-sm">Xem và sửa văn bản trích xuất hoặc dán JSON</label>
 <textarea id="rawVocabInput" rows="6" placeholder="Mỗi dòng một từ theo định dạng:&#10;Từ vựng | Pinyin | Nghĩa tiếng Việt | Ví dụ tiếng Trung | Nghĩa ví dụ | Cách dùng tự nhiên" class="w-full p-3.5 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500"></textarea></div></div>
@@ -114,7 +114,7 @@ header{top:env(safe-area-inset-top,0px)}
   <div id="reviewRows"></div>
   <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-100">
    <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy bỏ</button>
-   <button onclick="processImportedLesson()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Lưu &amp; Tạo bài luyện tập</button>
+   <button id="updateImport" hidden class="text-brand-700 text-sm">Cập nhật theo ID</button><button onclick="processImportedLesson()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Lưu &amp; Tạo bài luyện tập</button>
   </div>
  </div>
 </div>
@@ -148,6 +148,8 @@ function selectLesson(id){currentLessonId=id;currentQuestionIndex=0;selectedSent
 function updateScopeBanner(){
  const i=lessons.findIndex(l=>l.id===currentLessonId),cur=lessons[i],prev=lessons.slice(0,i).map(l=>l.title.split(':')[0]),n=cur.title.split(':')[0];
  $('scopeDescription').innerHTML=prev.length?`Bài tập bám sát từ vựng <strong>${n}</strong> kết hợp ôn tập <strong>${prev.join(', ')}</strong> (${cur.level}).`:`Luyện từ vựng và ngữ pháp của <strong>${n}</strong> (${cur.level}).`;
+ if(cur.name)$('scopeDescription').append(document.createTextNode(' · '+showTriple(cur.name)))
+ if(cur.privateCopy)$('scopeDescription').append(document.createTextNode(' · Còn bản riêng trong Thư viện GitHub.'))
  $('wordCountBadge').textContent=`Số từ trong bài: ${cur.words.length} từ`;
 }
 function setModeButtons(){
@@ -211,7 +213,7 @@ const exCache={};
 function chunk(w){const b=stripW(w.word),c=[];w.exampleCn.split(/[，。！？；：、,.!?;:“”]/).filter(Boolean).forEach(s=>{const i=s.indexOf(b);c.push(...(i>=0?[s.slice(0,i),b,s.slice(i+b.length)]:s.length>6?s.match(/.{1,3}/g):[s]).filter(Boolean))});return c.length>=2&&c.length<=9&&new Set(c).size===c.length?c:null}
 function buildPool(i,type){
  const L=lessons[i],W=sh(L.words),P=[];for(let j=0;j<=i;j++)P.push(...lessons[j].words);
- const out=L.exercises.filter(e=>e.type===type),seen=new Set(out.map(keyOf));
+ const out=L.exercises.filter(e=>e.type===type).map(e=>classicExercise(L,e)),seen=new Set(out.map(keyOf));
  const mc=(q,right,wrong,fb)=>({type,question:q,options:sh([{text:right,correct:true,feedback:fb},...wrong.map(([t,f])=>({text:t,correct:false,feedback:f}))])});
  let n=0,g=0;
  while(out.length<10&&g++<80){
@@ -323,7 +325,7 @@ function revealSampleTranslation(){const[,q]=cur(),fb=$('translationFeedback');m
 function nextQuestion(){currentQuestionIndex++;selectedSentenceWords=[];window.currentShuffledBank=null;renderPracticeExercise()}
 
 // ---- Import custom lesson ----
-function openImportModal(){$("importModal").firstElementChild.scrollTop=0;$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài nhập ở đây chỉ lưu trên trình duyệt này. Để dùng trên mọi thiết bị, gửi JSON cho Codex.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
+function openImportModal(){$("updateImport").hidden=true;$("importModal").firstElementChild.scrollTop=0;$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài nhập ở đây chỉ lưu trên trình duyệt này. Để dùng trên mọi thiết bị, gửi JSON cho Codex.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
 function closeImportModal(){const m=$('importModal');m.classList.add('hidden');m.classList.remove('flex')}
 function showToast(msg,icon='✅'){
  const t=$('toastBox');$('toastMessage').textContent=msg;$('toastIcon').textContent=icon;
@@ -331,6 +333,7 @@ function showToast(msg,icon='✅'){
 }
 </script>
 <script src="catalog.js"></script>
+<script src="practice.js"></script>
 <script src="studio.js"></script>
 <script>window.studioReady=startStudio()</script>
 </body>

@@ -2,7 +2,7 @@
 
 ## Ưu tiên GitHub Pages
 
-Dùng [định dạng bài chung](CHATGPT.md) và các tệp trong lessons/ làm nguồn chính. Ưu tiên ChatGPT bên ngoài để đọc PDF, sau đó Codex kiểm tra và đưa nội dung vào Git. Giữ OCR, AI tích hợp và đồng bộ máy chủ là lựa chọn bổ sung.
+Dùng [định dạng bài chung](docs/IMPORT_GUIDE.md) và các tệp trong data/ làm nguồn chính. Ưu tiên ChatGPT bên ngoài để đọc PDF, sau đó Codex kiểm tra và đưa nội dung vào Git. Giữ OCR, AI tích hợp và đồng bộ máy chủ là lựa chọn bổ sung.
 
 ## Cập nhật nhánh thử nghiệm
 
@@ -12,7 +12,7 @@ Dùng [định dạng bài chung](CHATGPT.md) và các tệp trong lessons/ làm
 
 Kho ban đầu chứa một tệp index.html. CSS lấy từ Tailwind CDN và phông từ Google. Một bài có 26 từ, 5 bài tập soạn tay. Tìm kiếm xuyên bài, phát âm bằng Web Speech, tra Hanzii, ẩn nghĩa và Pinyin chạy trên trình duyệt. Bộ tạo bài tập trộn từ bài cũ, lưu tạm theo bài và dạng, hỗ trợ ngữ cảnh, kết hợp từ, xếp câu và dịch Việt sang Trung. Dữ liệu nhập v1 chỉ lưu trong trình duyệt. Bộ đọc cũ tách dòng theo dấu | kể cả khi chọn JSON, tự chèn nội dung thay thế và bỏ qua lỗi ghi.
 
-Dữ liệu bài gốc và nội dung bổ sung đã chuyển sang lessons/boya-01.json và lessons/boya-02.json. Giữ giao diện thẻ, các tab và bốn dạng bài. Tách dữ liệu bổ sung, mã Studio và máy chủ tùy chọn. CSS cục bộ giữ bảng màu, phông dự phòng theo hệ điều hành có thể khác. Xóa bộ nhớ bài tập sau sửa. Không ghi ngược vào dữ liệu v1.
+Dữ liệu bài gốc và nội dung bổ sung đã chuyển sang data/lesson-01.json và data/lesson-02.json. Giữ giao diện thẻ, các tab và bốn dạng bài cũ. Mục 11 dạng bài hỗ trợ cả câu có sẵn và câu tự tạo. Tách dữ liệu bổ sung, mã Studio và máy chủ tùy chọn. CSS cục bộ giữ bảng màu, phông dự phòng theo hệ điều hành có thể khác. Xóa bộ nhớ bài tập sau sửa. Không ghi ngược vào dữ liệu v1.
 
 ## Các giai đoạn theo ưu tiên
 

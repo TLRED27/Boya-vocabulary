@@ -94,7 +94,12 @@ class Studio(unittest.TestCase):
             self.assertTrue(t.inner_text("#feedbackBox"))
             if i:
                 self.assertTrue(t.locator("#optBtn_0 [data-pin]").is_visible())
-            self.assertEqual(t.evaluate("state.records[cur()[1].focus].ok"), 1)
+            self.assertEqual(
+                t.evaluate(
+                    "record(current().words.find(w=>w.word===cur()[1].focus)).ok"
+                ),
+                1,
+            )
         t.locator("#exTypeBar button").nth(2).click()
         for s in ["中国菜里", "不仅", "有很多种", "素菜", "而且", "做法也特别多"]:
             t.get_by_role("button", name=s, exact=True).click()
@@ -352,14 +357,14 @@ class Studio(unittest.TestCase):
         second = self.page()
         second.click("#cloud")
         second.click("#pull")
-        second.wait_for_function("state.records['头']?.ok===1")
+        second.wait_for_function("state.records['boya-02-w001']?.ok===1")
         self.assertEqual(second.evaluate("lessons[1].words[29].uses.length"), 2)
         self.assertEqual(second.evaluate("lessons[1].exercises.length"), 30)
 
     def test_rich_import(self):
         t = self.t
         t.evaluate("openImportModal()")
-        obj = json.loads(Path("example.json").read_text())
+        obj = json.loads(Path("templates/lesson-template.json").read_text())
         for field in ["pinyin", "cn", "vi"]:
             bad = json.loads(json.dumps(obj))
             del bad["words"][0]["uses"][0]["examples"][1][field]
@@ -367,7 +372,8 @@ class Studio(unittest.TestCase):
             t.click('[onclick="processImportedLesson()"]')
             self.assertEqual(t.evaluate("lessons.length"), 2)
         t.set_input_files(
-            "#importModal input[type=file]", str(Path("example.json").resolve())
+            "#importModal input[type=file]",
+            str(Path("templates/lesson-template.json").resolve()),
         )
         t.wait_for_function(
             "document.querySelector('#newLessonTitle').value.includes('Ghi chép')"
@@ -393,8 +399,8 @@ class Studio(unittest.TestCase):
         t.set_input_files("#restore", dl.value.path())
         t.wait_for_function("lessons.length===3")
         self.assertEqual(
-            t.evaluate("lessons[2].exercises[0].samplePinyin"),
-            obj["exercises"][0]["samplePinyin"],
+            t.evaluate("lessons[2].exercises[0].answer.pinyin"),
+            obj["exercises"][0]["answer"]["pinyin"],
         )
 
     @unittest.skipUnless(os.getenv("BOYA_PDF"), "Provide BOYA_PDF for the real scan")
@@ -439,8 +445,8 @@ class Studio(unittest.TestCase):
         t = self.t
         t.evaluate("""()=>{
           const old=structuredClone(state)
-          for(const l of old.lessons){delete l.key;delete l.edited}
-          for(const w of old.lessons[0].words)delete w.uses
+          for(const l of old.lessons){delete l.key;delete l.edited;delete l.lessonId}
+          for(const w of old.lessons[0].words){delete w.uses;delete w.id}
           old.lessons[0].words[3].examplePinyin=""
           old.lessons[0].words[1].meaning="Ghi chú riêng"
           old.records["商场"]={level:1,ok:1,wrong:0,due:2000000000000}
@@ -451,4 +457,4 @@ class Studio(unittest.TestCase):
         self.assertEqual(t.evaluate("current().words[1].meaning"), "Ghi chú riêng")
         self.assertTrue(t.evaluate("current().words[3].examplePinyin"))
         self.assertEqual(t.evaluate("current().words[3].uses.length"), 2)
-        self.assertEqual(t.evaluate("state.records['商场'].ok"), 1)
+        self.assertEqual(t.evaluate("state.records['boya-01-w001'].ok"), 1)

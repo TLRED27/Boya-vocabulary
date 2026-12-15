@@ -259,3 +259,36 @@ main {
   padding: 2rem;
   text-align: center;
 }
+#drillTask {
+  overflow-wrap: anywhere;
+}
+#drillTask button:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+#drillTask article:empty {
+  display: none;
+}
+#drillResult p {
+  padding: 0.85rem;
+  border-left: 3px solid #059669;
+  line-height: 1.75;
+}
+#drillType,
+#drillSource {
+  max-width: 100%;
+  font-size: 16px;
+}
+#updateImport {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+#importModal .justify-end {
+  flex-wrap: wrap;
+}
+#reviewRows summary {
+  color: #047857;
+}
+.dark #reviewRows summary {
+  color: #6ee7b7;
+}

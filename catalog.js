@@ -36,7 +36,20 @@ function checkShape(value, rule = lessonSchema, path = "Bài") {
     : value === null
       ? "null"
       : typeof value;
-  check(actual === rule.type, path + ": cần kiểu " + rule.type);
+  if (rule.type === "integer") {
+    check(
+      Number.isSafeInteger(value) && value >= rule.minimum,
+      path + ": cần số nguyên dương",
+    );
+    return;
+  }
+  check(
+    actual === rule.type,
+    path +
+      ": cần kiểu " +
+      ({ object: "đối tượng", string: "chuỗi", array: "mảng" }[rule.type] ||
+        rule.type),
+  );
   if (rule.pattern)
     check(
       new RegExp(rule.pattern, "u").test(value),
@@ -66,49 +79,64 @@ function checkShape(value, rule = lessonSchema, path = "Bài") {
   }
 }
 
+// Non-security change marker, computed over the validated public document.
+function contentRevision(doc) {
+  let h = 2166136261;
+  for (const char of JSON.stringify(doc))
+    h = Math.imul(h ^ char.codePointAt(0), 16777619);
+  return (h >>> 0).toString(16);
+}
 async function loadCatalog() {
   const [index, schema] = await Promise.all([
-    jsonFile("lessons/index.json"),
-    jsonFile("lesson.schema.json"),
+    jsonFile("data/lessons.json"),
+    jsonFile("schemas/lesson.schema.json"),
   ]);
   lessonSchema = schema;
   check(
     Array.isArray(index) &&
       index.length &&
       index.every(
-        (k) => typeof k === "string" && slug.test(k) && k !== "index",
+        (e) =>
+          e &&
+          slug.test(e.id) &&
+          /^lesson-[a-z0-9_-]+\.json$/.test(e.file) &&
+          clean(e.title),
       ) &&
-      new Set(index).size === index.length,
-    "Danh mục bài học không hợp lệ",
+      new Set(index.map((e) => e.id)).size === index.length,
+    "Danh mục bài không hợp lệ",
   );
   const entries = await Promise.all(
-    index.map(async (key) => {
+    index.map(async ({ id, file, title }) => {
       try {
-        const doc = await jsonFile("lessons/" + key + ".json");
-        check(doc.format === "boya-2", "Thiếu format boya-2");
-        const { meta, rows, exercises } = readLesson(JSON.stringify(doc));
-        return [
-          key,
-          {
-            key,
-            title: clean(meta.title),
-            level: clean(meta.level),
-            words: rows,
-            exercises,
-          },
-        ];
-      } catch (e) {
-        throw Error(key + ": " + e.message);
+        const doc = await jsonFile("data/" + file);
+        check(
+          doc.lessonId === id && doc.title === title && doc.format === "boya-3",
+          "ID, tiêu đề hoặc định dạng không khớp danh mục",
+        );
+        const { rows, exercises } = readLesson(JSON.stringify(doc));
+        return {
+          key: id,
+          lessonId: id,
+          revision: contentRevision(doc),
+          title,
+          level: doc.level || doc.source.pages,
+          source: doc.source,
+          name: doc.name,
+          words: rows,
+          exercises,
+        };
+      } catch (err) {
+        throw Error(file + ": " + err.message);
       }
     }),
   );
   const seen = new Set();
-  for (const [key, lesson] of entries) {
-    for (const w of lesson.words) {
-      check(!seen.has(identity(w.word)), key + ": trùng từ " + w.word);
+  for (const entry of entries) {
+    for (const w of entry.words) {
+      check(!seen.has(identity(w.word)), entry.key + ": trùng từ " + w.word);
       seen.add(identity(w.word));
     }
-    catalog.set(key, lesson);
+    catalog.set(entry.key, entry);
   }
 }
 
@@ -130,8 +158,13 @@ function withCatalog(data) {
     const oldDiary =
       !l.key &&
       catalog.has("boya-02") &&
-      l.title === catalog.get("boya-02").title;
-    const key = l.key || (oldFirst ? "boya-01" : oldDiary ? "boya-02" : null);
+      (l.title === catalog.get("boya-02").title ||
+        l.title === "Bài 2: 一篇日记 · Yì piān rìjì · Một trang nhật ký");
+    const promoted = !l.key && l.lessonId && catalog.has(l.lessonId);
+    const key =
+      l.key ||
+      (promoted ? l.lessonId : null) ||
+      (oldFirst ? "boya-01" : oldDiary ? "boya-02" : null);
     if (!key) return l;
     check(
       typeof key === "string" && slug.test(key) && !linked.has(key),
@@ -139,15 +172,30 @@ function withCatalog(data) {
     );
     linked.add(key);
     const entry = catalog.get(key);
-    if (entry && l.edited === false) return { ...entry, id: l.id, edited: false };
+    if (entry && l.edited === false)
+      return { ...entry, id: l.id, edited: false, privateCopy: l.privateCopy };
+    if (
+      entry &&
+      (promoted || (l.edited && l.revision && l.revision !== entry.revision))
+    ) {
+      return {
+        ...entry,
+        id: l.id,
+        edited: false,
+        privateCopy: { ...l, key, edited: true, privateCopy: undefined },
+      };
+    }
     if (!entry && l.edited === false && !l.words) return null;
     // Pre-catalog versions had no edit flag. Keep their words, title and edits.
-    if (oldFirst) {
+    if (entry && !l.lessonId) {
       const words = l.words.map((w) => {
         const base = entry.words.find((b) => b.word === w.word);
         if (!base) return w;
         return {
+          ...base,
           ...w,
+          id: base.id,
+          order: base.order,
           uses: w.uses ?? base.uses,
           examplePinyin:
             w.examplePinyin ||
@@ -155,12 +203,13 @@ function withCatalog(data) {
         };
       });
       return {
+        ...entry,
         ...l,
         key,
         edited: true,
         words,
         exercises: entry.exercises.filter((q) =>
-          words.some((w) => w.word === q.focus),
+          q.related.every((id) => words.some((w) => w.id === id)),
         ),
       };
     }
