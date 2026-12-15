@@ -57,3 +57,13 @@ Trước khi phát hành, Codex cần đối chiếu từng emoji với nghĩa t
 - Dùng [mẫu boya-3](../templates/lesson-template.json) để xem hai cách dùng, ngữ cảnh, cụm từ, cấu trúc, từ dễ nhầm, lỗi theo ngữ cảnh, emoji, 11 dạng bài và đáp án thay thế. Mỗi cách dùng có ít nhất hai ví dụ riêng. Các trường tiếng Trung đi cùng Pinyin có dấu và nghĩa Việt.
 - Gửi Codex tệp JSON của riêng bài mới. Đề nghị kiểm tra schema, thứ tự từ theo nguồn, emoji theo nghĩa, mọi bộ ba và ID, nhập thử, xuất lại, kiểm tra phản hồi khi chọn sai và xác nhận tiến độ cũ sau tải lại. Chỉ đưa JSON bài học và danh mục vào thay đổi nội dung. Không gửi bản sao dữ liệu cá nhân làm tệp bài học.
 - Sau khi 2.0 được hợp nhất, tạo nhánh mới từ main mới nhất cho mỗi đợt bổ sung bài. Duyệt qua Pull Request trước khi cập nhật Pages. [Quy trình phát hành và quay lui](RELEASE_2.0.md).
+
+### Gợi ý khi dịch Việt → Trung
+
+Dùng mẫu `templates/lesson-template.json`. Ví dụ với câu “Tối nay tôi viết nhật ký”, có thể thêm vào bài tập `translation` trường sau cùng với `related` trỏ đến ID mục từ nhật ký.
+
+```json
+"hints": [{"cn":"写日记","pinyin":"xiě rìjì","vi":"viết nhật ký"}]
+```
+
+Mỗi gợi ý cần đủ chữ Hán, Pinyin có dấu và nghĩa theo câu. Tránh tiết lộ cả đáp án. Với boya-3 cũ thiếu gợi ý, trang tìm từ qua `related`, đối chiếu với câu mẫu và dùng dữ liệu của bài. Nếu đề yêu cầu dịch đúng một từ, trang che chữ trong cụm minh họa. Nếu thiếu dữ liệu phù hợp, hãy bổ sung gợi ý theo mẫu rồi nhập lại. Ba lựa chọn ẩn được nhớ riêng trên từng trình duyệt. Khi ẩn toàn bộ, hai lựa chọn còn lại vẫn được giữ.
