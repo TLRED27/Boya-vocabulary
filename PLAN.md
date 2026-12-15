@@ -25,8 +25,11 @@ Dữ liệu bài gốc và nội dung bổ sung đã chuyển sang data/lesson-0
 | 5 · AI tùy chọn | Backend giữ khóa, tạo bài từ văn bản, giải thích, sinh bài tập và sửa câu | Cần khóa và quyền model để kiểm tra phản hồi thật, chi phí, tính đúng và đủ của nội dung |
 | 6 · Phát hành | Bộ kiểm thử tự động và hướng dẫn cấu hình | Chỉ mở Pull Request khi xử lý xong các mục kiểm thử còn lại. Chưa triển khai lên trang đang dùng |
 
-Có thể quay về bản gốc bằng cách phục vụ lại phiên bản main tại cùng địa chỉ. Các chỉnh sửa v2 không tự xuất hiện trong v1. Luôn sao lưu JSON trước khi chuyển phiên bản.
+Xem [quy trình quay lui](docs/RELEASE_2.0.md) để phục hồi phiên bản tại tag pre-studio-2.0. Các chỉnh sửa v2 không tự xuất hiện trong v1. Luôn sao lưu JSON trước khi chuyển phiên bản.
 
-## Lỗi đang theo dõi
+## Công việc cho phiên bản 2.1
+
+- [ ] Kiểm tra nhận diện từ đơn âm tiết trên Chrome Windows 10 bằng micro thật. Phân biệt có tín hiệu, kết quả tạm và trường hợp dịch vụ không trả văn bản.
+- [ ] Tái hiện lỗi Safari qua nhiều lượt nhận diện liên tiếp trên iPhone 14 Pro Max.
 
 Safari trên iPhone 14 Pro Max đôi khi nhận diện được một lần sau khi mở trang rồi không phản hồi ở các lần tiếp theo, dù đã bật Siri và cho phép micro. Chưa xác nhận nguyên nhân. Khi kiểm tra trên máy thật, đối chiếu trạng thái cấp quyền, thu tín hiệu, phát lại và chuỗi sự kiện nhận diện qua ba lượt liên tiếp. Giữ riêng việc xử lý Safari cho đợt sau.

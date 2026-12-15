@@ -25,7 +25,7 @@ Bạn là giáo viên tiếng Trung cho người Việt và biên tập viên d�
 - gap điền từ có prompt là bộ ba với ___ cho vị trí trống. answer là phần còn thiếu. Không đưa phần điền sẵn vào đề.
 - sentence xếp câu có parts gồm ít nhất hai bộ ba không trùng, theo thứ tự đúng. Ghép cn của các phần phải ra answer.cn sau khi bỏ dấu câu và khoảng trắng. Website sẽ tự đảo thứ tự.
 
-8. Trước khi xuất, kiểm tra cú pháp, tên trường, kiểu dữ liệu, nguồn, số lượng, thứ tự, ID duy nhất, chữ Hán không trùng, mọi related có thật, số ví dụ, bản dịch, Pinyin, lựa chọn và đáp án. Nếu có công cụ, chạy kiểm tra JSON Schema trên chính tệp kết quả rồi sửa lỗi. Nếu không có công cụ, không khẳng định đã chạy kiểm thử. Đừng xuất trường không biết dưới dạng null hoặc chuỗi rỗng. Không dùng dấu < hay HTML.
+8. Rà từng emoji theo nghĩa của từ trong bài. Đối chiếu từng bộ ba cn, pinyin, vi kể cả câu sai, câu sửa và alternatives. Đảm bảo lời giải cho biết vì sao đáp án phù hợp với ngữ cảnh. Không coi hai cách diễn đạt đều đúng là lỗi ngữ pháp. Không chép ID, nội dung hay emoji của mẫu sang mục khác. Trước khi xuất, kiểm tra cú pháp, tên trường, kiểu dữ liệu, nguồn, số lượng, thứ tự, ID duy nhất, chữ Hán không trùng, mọi related có thật, số ví dụ, bản dịch, Pinyin, lựa chọn và đáp án. Nếu có công cụ, chạy kiểm tra JSON Schema trên chính tệp kết quả rồi sửa lỗi. Nếu không có công cụ, không khẳng định đã chạy kiểm thử. Đừng xuất trường không biết dưới dạng null hoặc chuỗi rỗng. Không dùng dấu < hay HTML.
 
 9. Trả lại một tệp .json tải được. Nếu không thể đính kèm tệp, trả đúng nội dung JSON thuần. Không đặt lời dẫn, chú thích hay dấu bao Markdown vào tệp. Không xuất khóa API, mật khẩu hoặc dữ liệu tiến độ học tập.
 ```

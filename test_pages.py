@@ -570,3 +570,62 @@ class Pages(unittest.TestCase):
                     t.evaluate("$('panel').scrollWidth <= $('panel').clientWidth")
                 )
             t.keyboard.press("Escape")
+
+    def test_release_upgrade_from_v1(self):
+        t = self.t
+        # A v1 user can name a local TXT lesson exactly like the new public one.
+        title = t.evaluate("lessons[1].title")
+        original = json.dumps(
+            [
+                dict(
+                    id=2,
+                    title=title,
+                    level="Boya Tiền Trung Cấp",
+                    words=[
+                        dict(
+                            word="书",
+                            pinyin="shū",
+                            pos="Từ vựng",
+                            meaning="sách",
+                            exampleCn="我买书。",
+                            exampleVi="Tôi mua sách.",
+                            naturalUsage="Ghi chú cá nhân",
+                            emoji="📚",
+                        )
+                    ],
+                    exercises=[],
+                )
+            ]
+        )
+        t.evaluate(
+            """data=>{
+          localStorage.setItem('boya_custom_lessons_v1',data);
+          localStorage.setItem('preview_boya_studio_v2','preview-only');
+        }""",
+            original,
+        )
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertFalse(t.evaluate("locked"))
+        self.assertEqual(
+            t.evaluate("lessons.find(l=>l.key==='boya-02').words.length"), 30
+        )
+        t.evaluate("selectLesson(2); grade(current().words[0],true)")
+        saved = t.evaluate("current().words[0].id")
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertEqual(t.evaluate("localStorage.boya_custom_lessons_v1"), original)
+        self.assertEqual(
+            t.evaluate("localStorage.preview_boya_studio_v2"), "preview-only"
+        )
+        self.assertEqual(
+            t.evaluate("localStorage.getItem('boya_studio_v2')!==null"), True
+        )
+        self.assertEqual(t.evaluate("id=>state.records[id].ok", saved), 1)
+        self.assertEqual(
+            t.evaluate("lessons.find(l=>l.id===2).words[0].naturalUsage"),
+            "Ghi chú cá nhân",
+        )
+        self.assertEqual(
+            t.evaluate("lessons.find(l=>l.key==='boya-02').words.length"), 30
+        )

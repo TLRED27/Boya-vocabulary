@@ -1,4 +1,6 @@
-# Boya Vocab Studio 2.0 • Bản phát triển
+# Boya Vocab Studio 2.0
+
+[Hướng dẫn phát hành và khôi phục 2.0](docs/RELEASE_2.0.md)
 
 **[Câu lệnh ChatGPT](docs/CHATGPT_PROMPT.md)** · **[Nhập bài](docs/IMPORT_GUIDE.md)** · **[JSON mẫu](templates/lesson-template.json)** · **[JSON Schema](schemas/lesson.schema.json)** · **[Kiểm tra tính năng](TRY.md)**
 

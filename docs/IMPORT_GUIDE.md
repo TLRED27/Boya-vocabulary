@@ -51,3 +51,9 @@ Nếu tệp hoặc danh mục lỗi, trang báo lỗi tải thư viện trước
 Trong JSON dùng một trường tùy chọn như `"emoji": "📔"` trong từng từ. Chọn một emoji theo nghĩa trong bài, không dùng URL ảnh. TXT đặt emoji ở cột thứ bảy, ví dụ `书 | shū | sách | | | | 📚`. Tệp cũ vẫn đọc được. Khi thiếu emoji, ứng dụng tra bảng cũ và một số nghĩa Việt khớp chính xác. Dấu ❔ cho biết cần bổ sung qua **Quản lý bài → chọn từ → Biểu tượng → Lưu từ**.
 
 Trước khi phát hành, Codex cần đối chiếu từng emoji với nghĩa trong bài, bổ sung mục thiếu, kiểm tra hiển thị sáng/tối và giữ nguyên ID khi cập nhật.
+
+## Kiểm tra trước khi đề xuất cập nhật website 2.0
+
+- Dùng [mẫu boya-3](../templates/lesson-template.json) để xem hai cách dùng, ngữ cảnh, cụm từ, cấu trúc, từ dễ nhầm, lỗi theo ngữ cảnh, emoji, 11 dạng bài và đáp án thay thế. Mỗi cách dùng có ít nhất hai ví dụ riêng. Các trường tiếng Trung đi cùng Pinyin có dấu và nghĩa Việt.
+- Gửi Codex tệp JSON của riêng bài mới. Đề nghị kiểm tra schema, thứ tự từ theo nguồn, emoji theo nghĩa, mọi bộ ba và ID, nhập thử, xuất lại, kiểm tra phản hồi khi chọn sai và xác nhận tiến độ cũ sau tải lại. Chỉ đưa JSON bài học và danh mục vào thay đổi nội dung. Không gửi bản sao dữ liệu cá nhân làm tệp bài học.
+- Sau khi 2.0 được hợp nhất, tạo nhánh mới từ main mới nhất cho mỗi đợt bổ sung bài. Duyệt qua Pull Request trước khi cập nhật Pages. [Quy trình phát hành và quay lui](RELEASE_2.0.md).
