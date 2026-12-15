@@ -75,7 +75,7 @@ class Studio(unittest.TestCase):
     def test_original(self):
         t = self.t
         self.assertEqual(t.locator("#vocabListContainer>div").count(), 26)
-        self.assertEqual(t.locator("details").count(), 26)
+        self.assertEqual(t.locator("#vocabListContainer details").count(), 26)
         t.fill("#globalSearchInput", "商场")
         self.assertEqual(t.locator("#vocabListContainer>div").count(), 1)
         t.fill("#globalSearchInput", "<img src=x onerror=alert(1)>")

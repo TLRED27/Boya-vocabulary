@@ -31,6 +31,7 @@ class Pages(unittest.TestCase):
             "studio.js",
             "catalog.js",
             "practice.js",
+            "speech.js",
         ]:
             shutil.copy(f, self.root / f)
         for folder in ["data", "schemas", "templates"]:
@@ -42,6 +43,7 @@ class Pages(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         pw = sync_playwright().start()
+        self.pw = pw
         self.addCleanup(pw.stop)
         self.browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
         self.addCleanup(self.browser.close)
@@ -200,6 +202,7 @@ class Pages(unittest.TestCase):
 
     def test_drills(self):
         t = self.t
+        t.evaluate("() => {window.calls=[];window.speakChinese=text=>calls.push(text)}")
         for lesson in [1, 2]:
             t.evaluate("id=>selectLesson(id)", lesson)
             self.assertTrue(
@@ -238,11 +241,17 @@ class Pages(unittest.TestCase):
                         ).click()
                 else:
                     if kind == "dictation":
+                        t.click("#listenDrill")
+                        self.assertEqual(
+                            t.evaluate("calls.splice(0)"), [q["answer"]["cn"]]
+                        )
                         self.assertNotIn(q["answer"]["cn"], t.inner_text("#drillTask"))
                     field = {"pinyin": "pinyin", "zh_vi": "vi"}.get(kind, "cn")
                     t.fill("#written", q["answer"][field])
                 t.click("#markDrill")
             self.assertIn("Chính xác", t.inner_text("#drillResult"), kind)
+            self.assertEqual(t.evaluate("calls"), [])
+            self.assertEqual(t.locator("#hearAnswer").count(), 0)
             self.assertIn(q["answer"]["pinyin"], t.inner_text("#drillResult"))
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 11)
 
@@ -377,3 +386,100 @@ class Pages(unittest.TestCase):
         t.evaluate("studioReady")
         self.assertEqual(t.evaluate("lessons[2].words[0].id"), saved)
         self.assertEqual(t.evaluate("record(lessons[2].words[0]).ok"), 1)
+
+    def test_icons(self):
+        t = self.t
+        for lesson, count in [(1, 26), (2, 30)]:
+            t.evaluate("id=>selectLesson(id)", lesson)
+            for _ in range(2):
+                icons = t.locator('[title="Hình minh hoạ"]').all_text_contents()
+                self.assertEqual(len(icons), count)
+                self.assertFalse(set(icons) & {"❔", "📝", ""})
+                t.click("#theme")
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", "书 | shū | sách | | | | 📘")
+        t.click('[onclick="processImportedLesson()"]')
+        self.assertEqual(
+            t.locator('[title="Hình minh hoạ"]').first.text_content(), "📘"
+        )
+        self.assertEqual(t.evaluate('emo({word:"商场",emoji:"🛒"})'), "🛒")
+        self.assertEqual(t.evaluate('emo({word:"书",meaning:"sách"})'), "📚")
+
+    def test_voice_events(self):
+        # Synthetic browser events only. No acoustic accuracy assertions.
+        t = self.t
+        t.evaluate("""() => {
+          window.SpeechRecognition=undefined;
+          window.webkitSpeechRecognition=class {
+            start(){window.last=this;this.onstart();this.onaudiostart()}
+            stop(){this.onend()}
+            abort(){}
+          };
+          selectLesson(2);openPron('头');
+        }""")
+        for (
+            text
+        ) in "头 好 书 去 看 买 学习 预习 复习 日记 图书馆 国际关系 我今天去买书。".split():
+            self.assertIn("Văn bản khớp", t.evaluate("s=>voiceFeedback(s,[[s]])", text))
+        self.assertEqual(
+            t.evaluate('voiceNorm(" 頭，書買 學習預習復習日記。")'),
+            "头书买学习预习复习日记",
+        )
+        self.assertIn("đồng âm", t.evaluate('voiceFeedback("书",[["输"]])'))
+        t.click("#pronMic")
+        self.assertEqual(t.evaluate("last.lang"), "zh-CN")
+        t.evaluate(
+            """last.onresult({results:[Object.assign([{transcript:'投'}],{isFinal:false})]})"""
+        )
+        self.assertIn("Tạm", t.inner_text("#pronResult"))
+        t.evaluate(
+            """last.onresult({results:[Object.assign([{transcript:'投'},{transcript:'頭。'}],{isFinal:true})]});last.onend()"""
+        )
+        self.assertIn("phương án khớp", t.inner_text("#pronResult"))
+        for code in [
+            "not-allowed",
+            "service-not-allowed",
+            "audio-capture",
+            "network",
+            "no-speech",
+            "aborted",
+        ]:
+            t.click("#pronMic")
+            t.evaluate("code=>last.onerror({error:code})", code)
+            self.assertIn(code, t.inner_text("#pronResult"))
+            self.assertTrue(t.evaluate("voiceSession===null"))
+        t.click("#pronMic")
+        t.click("#pronMic")
+        self.assertIn("Không nhận diện", t.inner_text("#pronResult"))
+        t.evaluate("window.webkitSpeechRecognition=undefined")
+        t.click("#pronMic")
+        self.assertIn("chưa hỗ trợ", t.inner_text("#pronResult"))
+
+    def test_local_recording_virtual_microphone(self):
+        # Chromium-generated signal, never a real device or transcript.
+        browser = self.pw.chromium.launch(
+            executable_path="/usr/bin/chromium",
+            args=[
+                "--use-fake-device-for-media-stream",
+                "--use-fake-ui-for-media-stream",
+            ],
+        )
+        self.addCleanup(browser.close)
+        self.browser = browser
+        t = self.page()
+        t.locator('[title="Luyện phát âm"]').first.click()
+        t.click("#voiceCheck")
+        t.wait_for_function("voiceSession===null", timeout=8000)
+        self.assertIn("có tín hiệu", t.inner_text("#pronResult"))
+        for _ in range(2):
+            t.click("#voiceRecord")
+            t.wait_for_function("voiceSession?.writer?.state==='recording'")
+            t.wait_for_timeout(650)
+            t.click("#voiceRecord")
+            t.wait_for_selector("#voiceClip:visible")
+            self.assertTrue(
+                t.evaluate("voiceURL.startsWith('blob:') && voiceSession===null")
+            )
+            t.evaluate("document.getElementById('voiceClip').play()")
+        t.evaluate("closePron()")
+        self.assertEqual(t.evaluate("voiceURL"), "")

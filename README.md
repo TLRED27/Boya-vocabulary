@@ -29,7 +29,7 @@ Ví dụ TXT
 
 ## Tệp triển khai Pages
 
-Phục vụ nguyên cấu trúc tương đối gồm `index.html`, `studio.js`, `catalog.js`, `practice.js`, `studio.css`, `tailwind.css`, `templates/lesson-template.json`, `schemas/lesson.schema.json` và toàn bộ `data/`. Không cần bước biên dịch. Tải trang qua HTTPS, không mở trực tiếp bằng file:// vì trình duyệt có thể chặn đọc JSON. Khi đổi lớp Tailwind, có thể tạo lại CSS bằng `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
+Phục vụ nguyên cấu trúc tương đối gồm `index.html`, `studio.js`, `catalog.js`, `practice.js`, `speech.js`, `studio.css`, `tailwind.css`, `templates/lesson-template.json`, `schemas/lesson.schema.json` và toàn bộ `data/`. Không cần bước biên dịch. Tải trang qua HTTPS, không mở trực tiếp bằng file:// vì trình duyệt có thể chặn đọc JSON. Khi đổi lớp Tailwind, có thể tạo lại CSS bằng `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
 
 Các chức năng chưa cấu hình được đánh dấu trên trang. Chỉ cần đọc [hướng dẫn Windows](WINDOWS.md) nếu muốn tự chạy máy chủ riêng cho OCR, đồng bộ hoặc AI.
 

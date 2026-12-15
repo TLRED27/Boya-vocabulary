@@ -48,6 +48,7 @@ def asset(name: str = "index.html"):
         "index.html",
         "studio.js",
         "practice.js",
+        "speech.js",
         "catalog.js",
         "studio.css",
         "tailwind.css",

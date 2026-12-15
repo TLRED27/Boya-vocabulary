@@ -10,6 +10,7 @@ FILES = (
     "TAILWIND-LICENSE.txt",
     "catalog.js",
     "practice.js",
+    "speech.js",
     "studio.js",
     "schemas/lesson.schema.json",
     "templates/lesson-template.json",

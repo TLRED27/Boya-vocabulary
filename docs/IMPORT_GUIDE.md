@@ -45,3 +45,9 @@ Không chỉnh HTML. Không thêm tệp mẫu vào danh mục. Tên tệp tươn
 Schema kiểm tra cấu trúc. Trình duyệt kiểm tra tiếp tiền tố ID, mục trùng, tham chiếu, phương án đúng, câu ghép và ví dụ lặp. Lỗi `words[0]` chỉ mục đầu tiên. Kiểm tra tự động không thể chứng minh phiên âm đúng từng âm tiết, chữ giản thể, ngữ pháp, dịch thuật hoặc độ chính xác của nguồn. Phải đối chiếu với PDF trước khi phát hành. Không đưa PDF, bản sao cá nhân hay khóa bí mật vào GitHub.
 
 Nếu tệp hoặc danh mục lỗi, trang báo lỗi tải thư viện trước khi ghi vào bộ nhớ. Sửa tệp nguồn, kiểm thử và tải lại, không xóa dữ liệu trình duyệt. Bộ kiểm thử trang tĩnh dành cho người phát triển là `python -m unittest -v test_pages`. Không cần chạy lệnh này để học trên Pages.
+
+## Hình minh họa
+
+Trong JSON dùng một trường tùy chọn như `"emoji": "📔"` trong từng từ. Chọn một emoji theo nghĩa trong bài, không dùng URL ảnh. TXT đặt emoji ở cột thứ bảy, ví dụ `书 | shū | sách | | | | 📚`. Tệp cũ vẫn đọc được. Khi thiếu emoji, ứng dụng tra bảng cũ và một số nghĩa Việt khớp chính xác. Dấu ❔ cho biết cần bổ sung qua **Quản lý bài → chọn từ → Biểu tượng → Lưu từ**.
+
+Trước khi phát hành, Codex cần đối chiếu từng emoji với nghĩa trong bài, bổ sung mục thiếu, kiểm tra hiển thị sáng/tối và giữ nguyên ID khi cập nhật.
