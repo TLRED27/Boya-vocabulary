@@ -419,7 +419,7 @@ class Pages(unittest.TestCase):
         }""")
         for (
             text
-        ) in "头 好 书 去 看 买 学习 预习 复习 日记 图书馆 国际关系 我今天去买书。".split():
+        ) in "头 题 好 书 去 看 买 学习 预习 复习 日记 图书馆 国际关系 我今天去买书。".split():
             self.assertIn("Văn bản khớp", t.evaluate("s=>voiceFeedback(s,[[s]])", text))
         self.assertEqual(
             t.evaluate('voiceNorm(" 頭，書買 學習預習復習日記。")'),
@@ -435,7 +435,37 @@ class Pages(unittest.TestCase):
         t.evaluate(
             """last.onresult({results:[Object.assign([{transcript:'投'},{transcript:'頭。'}],{isFinal:true})]});last.onend()"""
         )
-        self.assertIn("phương án khớp", t.inner_text("#pronResult"))
+        self.assertIn("phương án khớp", t.inner_text("#voiceMatch"))
+        self.assertEqual(t.inner_text("#matchPercent"), "0%")
+        self.assertEqual(t.inner_text("#matchHeard"), "投")
+        for (
+            word
+        ) in "头 题 书 好 去 看 买 预习 日记 图书馆 国际关系 我今天去买书。".split():
+            self.assertEqual(t.evaluate("s=>textMatch(s,s)", word), 100)
+        self.assertEqual(t.evaluate('textMatch("预习","复习")'), 50)
+        self.assertIsNone(t.evaluate('textMatch("头"," 。")'))
+        t.click("#pronMic")
+        t.evaluate(
+            """last.onresult({results:[Object.assign([{transcript:'頭'}],{isFinal:true}), [{transcript:' '}]]}); last.onend()"""
+        )
+        self.assertEqual(t.inner_text("#matchPercent"), "100%")
+        t.click("#pronMic")
+        t.evaluate(
+            """last.onresult({results:[[{transcript:'头'}]]});last.onerror({error:'network'})"""
+        )
+        self.assertIn("tạm", t.inner_text("#matchLabel"))
+        self.assertEqual(t.inner_text("#matchPercent"), "100%")
+        t.click("#pronMic")
+        t.evaluate("last.onsoundstart();last.onend()")
+        self.assertIn("âm thanh", t.inner_text("#pronResult"))
+        self.assertFalse(t.is_visible("#voiceMatch"))
+        t.click("#pronTabS")
+        t.click("#pronMic")
+        t.evaluate(
+            """last.onresult({results:[Object.assign([{transcript:pronTxt()}],{isFinal:true})]});last.onend()"""
+        )
+        self.assertEqual(t.inner_text("#matchPercent"), "100%")
+        self.assertEqual(t.locator("#matchRing").get_attribute("aria-valuenow"), "100")
         for code in [
             "not-allowed",
             "service-not-allowed",
@@ -483,3 +513,60 @@ class Pages(unittest.TestCase):
             t.evaluate("document.getElementById('voiceClip').play()")
         t.evaluate("closePron()")
         self.assertEqual(t.evaluate("voiceURL"), "")
+
+    def test_wrong_answers(self):
+        t = self.t
+        t.evaluate("()=>{window.calls=[];window.speakChinese=v=>calls.push(v)}")
+        for source in ["auto", "authored"]:
+            if source == "authored":
+                t.click("#theme")
+                t.evaluate("openImportModal()")
+                t.fill(
+                    "#rawVocabInput", Path("templates/lesson-template.json").read_text()
+                )
+                t.click('[onclick="processImportedLesson()"]')
+            t.click("#drills")
+            t.select_option("#drillSource", source)
+            for kind in t.evaluate("Object.keys(drillNames)"):
+                t.select_option("#drillType", kind)
+                q = t.evaluate(
+                    "([kind,source])=>drillPool(kind,source)[0]", [kind, source]
+                )
+                a = q["answer"]
+                if "options" in q:
+                    label = a["vi" if kind == "meaning" else "cn"]
+                    buttons = t.locator('#drillInput [id^="choice"]')
+                    index = next(
+                        i
+                        for i, v in enumerate(buttons.all_text_contents())
+                        if v[3:] != label
+                    )
+                    buttons.nth(index).click()
+                    self.assertEqual(
+                        buttons.nth(index).get_attribute("data-verdict"), "wrong"
+                    )
+                    self.assertIn(
+                        label, t.inner_text('#drillInput [data-verdict="right"]')
+                    )
+                else:
+                    if kind == "sentence":
+                        t.click("#part0")
+                    else:
+                        t.fill("#written", "sai <img>")
+                    t.click("#markDrill")
+                feedback = t.inner_text("#drillResult")
+                for value in [
+                    "chưa chính xác",
+                    "Bạn trả lời",
+                    a["cn"],
+                    a["pinyin"],
+                    a["vi"],
+                    q["explanation"],
+                ]:
+                    self.assertIn(value, feedback, kind)
+                self.assertTrue(t.is_visible("#advance"))
+                self.assertEqual(t.evaluate("calls"), [])
+                self.assertTrue(
+                    t.evaluate("$('panel').scrollWidth <= $('panel').clientWidth")
+                )
+            t.keyboard.press("Escape")

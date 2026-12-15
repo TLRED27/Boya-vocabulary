@@ -26,3 +26,7 @@ Dữ liệu bài gốc và nội dung bổ sung đã chuyển sang data/lesson-0
 | 6 · Phát hành | Bộ kiểm thử tự động và hướng dẫn cấu hình | Chỉ mở Pull Request khi xử lý xong các mục kiểm thử còn lại. Chưa triển khai lên trang đang dùng |
 
 Có thể quay về bản gốc bằng cách phục vụ lại phiên bản main tại cùng địa chỉ. Các chỉnh sửa v2 không tự xuất hiện trong v1. Luôn sao lưu JSON trước khi chuyển phiên bản.
+
+## Lỗi đang theo dõi
+
+Safari trên iPhone 14 Pro Max đôi khi nhận diện được một lần sau khi mở trang rồi không phản hồi ở các lần tiếp theo, dù đã bật Siri và cho phép micro. Chưa xác nhận nguyên nhân. Khi kiểm tra trên máy thật, đối chiếu trạng thái cấp quyền, thu tín hiệu, phát lại và chuỗi sự kiện nhận diện qua ba lượt liên tiếp. Giữ riêng việc xử lý Safari cho đợt sau.
