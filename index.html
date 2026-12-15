@@ -3,13 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Boya Vocab Studio - 博雅汉语·准中级加速篇 I</title>
+<title>Boya Vocab Studio 2.0 - 博雅汉语·准中级加速篇 I</title>
 <meta name="claude:search" content="Trang ôn từ vựng tiếng Trung theo giáo trình Boya (博雅汉语 准中级加速篇 I). Có bảng từ vựng kèm pinyin, nghĩa tiếng Việt, cách dùng, nghe phát âm, tra Hanzii và bốn dạng luyện tập: chọn đáp án, kết hợp từ, sắp xếp câu, dịch Việt sang Trung. Giống một ứng dụng flashcard và bài tập từ vựng.">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<script>
-tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{brand:{50:'#fef2f2',100:'#fee2e2',500:'#ef4444',600:'#dc2626',700:'#b91c1c',800:'#991b1b'},jade:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',600:'#059669',700:'#047857',900:'#064e3b'}}}}}
-</script>
+<link rel="stylesheet" href="tailwind.css">
+<link rel="stylesheet" href="studio.css">
 <style>
 :root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -20,13 +17,13 @@ header{top:env(safe-area-inset-top,0px)}
 .card-hover{transition:all .25s}.card-hover:hover{transform:translateY(-2px);box-shadow:0 10px 25px -5px rgba(0,0,0,.08)}
 </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
-<header class="bg-white border-b border-slate-200 sticky z-30 shadow-sm">
+<body inert class="antialiased min-h-screen flex flex-col">
+<p id="loading" role="status">Đang mở thư viện…</p><header class="bg-white border-b border-slate-200 sticky z-30 shadow-sm">
  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center gap-3">
   <div class="flex items-center justify-between">
    <div class="flex items-center gap-3">
     <div class="cn w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center text-xl font-bold shadow-md">博雅</div>
-    <div><h1 class="text-lg font-bold text-slate-900 leading-tight">Boya Vocab Studio</h1><p class="text-xs text-slate-500 font-medium">博雅汉语 · 准中级加速篇 I (Tái bản lần 2)</p></div>
+    <div><h1 class="text-lg font-bold text-slate-900 leading-tight">Boya Vocab Studio 2.0</h1><p class="text-xs text-slate-500 font-medium">Boya • Tiền trung cấp tăng tốc I (Tái bản lần 2)</p></div>
    </div>
    <button onclick="openImportModal()" class="md:hidden px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-semibold">+ Thêm bài</button>
   </div>
@@ -51,12 +48,18 @@ header{top:env(safe-area-inset-top,0px)}
    </div>
   </div>
   <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-   <div class="flex items-center gap-2 flex-wrap"><span class="px-2.5 py-0.5 rounded-full font-medium bg-jade-100 text-jade-700">✓ Chuẩn giáo trình 博雅汉语·准中级加速篇 I</span><span id="scopeDescription"></span></div>
+   <div class="flex items-center gap-2 flex-wrap"><span class="px-2.5 py-0.5 rounded-full font-medium bg-jade-100 text-jade-700">Boya • Luyện theo bài</span><span id="scopeDescription"></span></div>
    <div class="text-slate-500 font-medium" id="wordCountBadge"></div>
   </div>
  </div>
 
- <div id="searchResultBanner" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <nav id="studio" aria-label="Studio">
+<button id="published">Thư viện GitHub</button><button id="drills">11 dạng bài</button><button id="study">Ôn tập</button><button id="manage">Quản lý bài</button><button id="backup">Sao lưu</button>
+<label>Khôi phục<input hidden id="restore" type="file" accept=".json"></label>
+<button disabled id="cloud" data-label="Đồng bộ">Đồng bộ · tùy chọn</button><button disabled id="assistant" data-label="Trợ lý AI">Trợ lý AI · tùy chọn</button><button id="theme">◐ Sáng / tối</button>
+</nav>
+<dialog id="panel"><form method="dialog"><button aria-label="Đóng" class="float-right">✕</button></form><div id="content"></div></dialog>
+<div id="searchResultBanner" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
   <div><p class="text-sm font-medium text-amber-900" id="searchStatusText"></p><p class="text-xs text-amber-700 mt-0.5">Nếu từ này nằm ở các bài sau hoặc ngoài sách, bạn có thể tra cứu chi tiết trên Hanzii.</p></div>
   <div class="flex gap-2"><button onclick="clearSearch()" class="px-3 py-1.5 bg-white border border-amber-300 text-amber-800 rounded-lg text-xs font-medium">Xóa tìm kiếm</button><button onclick="lookupHanzii()" class="px-3 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-medium">Mở Hanzii Dict ↗</button></div>
  </div>
@@ -75,6 +78,10 @@ header{top:env(safe-area-inset-top,0px)}
  <section id="practiceView" class="hidden">
   <div class="max-w-3xl mx-auto">
    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6" id="exTypeBar"></div>
+   <div class="flex flex-wrap gap-4 mb-3 text-sm">
+    <label><input type="checkbox" id="maskPin" onchange="maskExercise()"> Ẩn gợi ý Pinyin</label>
+    <label><input type="checkbox" id="maskVi" onchange="maskExercise()"> Ẩn gợi ý nghĩa</label>
+   </div>
    <div id="exerciseContainer" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8"></div>
   </div>
  </section>
@@ -83,19 +90,31 @@ header{top:env(safe-area-inset-top,0px)}
 <div id="importModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
   <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-   <div><h3 class="text-lg font-bold text-slate-900">Thêm bài học tiếp theo trong sách</h3><p class="text-xs text-slate-500 mt-0.5" id="importHint"></p></div>
+   <div><h3 class="text-lg font-bold text-slate-900">Thêm bài học</h3><p class="text-xs text-slate-500 mt-0.5" id="importHint"></p></div>
    <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600">✕</button>
   </div>
   <div class="mt-4 space-y-4">
-   <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tên bài học (Ví dụ: Bài 5: 她是我们的女儿吗？)</label>
+   <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tên bài học (Ví dụ: Bài 5 • Gia đình)</label>
    <input type="text" id="newLessonTitle" placeholder="Nhập tên bài học..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-brand-500"></div>
-   <div><div class="flex items-center justify-between mb-1"><label class="block text-xs font-semibold text-slate-700">Dán nội dung từ vựng</label>
-   <label class="cursor-pointer text-xs font-semibold text-brand-600">📁 Chọn file (.txt/.csv)<input type="file" accept=".txt,.csv,.json" onchange="handleFileUpload(event)" class="hidden"></label></div>
-   <textarea id="rawVocabInput" rows="6" placeholder="Mỗi dòng một từ theo định dạng:&#10;Từ vựng | Pinyin | Nghĩa tiếng Việt | Ví dụ tiếng Trung | Nghĩa ví dụ | Cách dùng tự nhiên" class="w-full p-3.5 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500"></textarea></div>
+   <div id="fileControls"><fieldset hidden id="pdfOptions" class="pdf-range"><legend>PDF · chọn trước khi mở tệp (tối đa 20 trang/lượt)</legend>
+<label>Từ trang <input id="firstPage" type="number" min="1" value="1"></label>
+<label>Đến <input id="lastPage" type="number" min="1" placeholder="Cuối"></label>
+<label><input type="checkbox" id="scan"> Ép OCR</label>
+<button id="pages2">Bài 2 · 27–29</button>
+</fieldset>
+<div><div class="flex items-center justify-between mb-1"><label class="block text-xs font-semibold text-slate-700">Dán nội dung từ vựng</label>
+   <label class="cursor-pointer text-xs font-semibold text-brand-600">📁 <span id="formats">JSON · TXT · CSV</span><input id="upload" type="file" accept=".txt,.csv,.json" onchange="handleFileUpload(event)" class="hidden"></label></div>
+   <p class="text-xs my-2">Mỗi dòng: Hán | Pinyin | Nghĩa | Ví dụ | Dịch | Cách dùng | Emoji | Pinyin ví dụ | Từ loại. <span id="serviceNote">PDF, Word và OCR cần máy chủ riêng.</span></p>
+<button disabled data-label="Tạo bài bằng AI" id="aiImport" class="text-brand-700 text-sm">Tạo bài từ văn bản bằng AI ↗</button> · <a href="templates/lesson-template.json" download class="text-sm">Tải JSON mẫu</a> · <a href="schemas/lesson.schema.json" download class="text-sm">JSON Schema</a>
+</div></div><div><p id="ocrInfo" role="status"></p>
+<div id="editSource"><label for="rawVocabInput" class="text-sm">Xem và sửa văn bản trích xuất hoặc dán JSON</label>
+<textarea id="rawVocabInput" rows="6" placeholder="Mỗi dòng một từ theo định dạng:&#10;Từ vựng | Pinyin | Nghĩa tiếng Việt | Ví dụ tiếng Trung | Nghĩa ví dụ | Cách dùng tự nhiên" class="w-full p-3.5 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500"></textarea></div></div>
   </div>
+  <button id="previewRows" class="text-brand-700 text-sm">Kiểm tra và xem trước từng mục</button>
+  <div id="reviewRows"></div>
   <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-100">
    <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy bỏ</button>
-   <button onclick="processImportedLesson()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Lưu &amp; Tạo bài luyện tập</button>
+   <button id="updateImport" hidden class="text-brand-700 text-sm">Cập nhật theo ID</button><button onclick="processImportedLesson()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white">Lưu &amp; Tạo bài luyện tập</button>
   </div>
  </div>
 </div>
@@ -105,84 +124,49 @@ header{top:env(safe-area-inset-top,0px)}
  <div class="flex bg-slate-100 p-1 rounded-xl mb-4"><button id="pronTabW" onclick="setPronTarget('w')">Từ vựng</button><button id="pronTabS" onclick="setPronTarget('s')">Câu ví dụ</button></div>
  <p id="pronText" class="cn text-3xl font-bold text-slate-900 leading-snug"></p><p id="pronPinyin" class="text-sm font-semibold text-brand-600 mt-1"></p><p id="pronMeaning" class="text-xs text-slate-500 mt-1"></p>
  <div class="flex justify-center gap-2 mt-5"><button onclick="pronListen()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-semibold">🔊 Nghe mẫu</button><button id="pronMic" onclick="pronRecord()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold">🎤 Bấm để nói</button></div>
- <div id="pronResult" class="hidden mt-4 p-4 rounded-2xl text-sm"></div></div></div>
+ <p id="pronResult" role="status" aria-live="polite" class="hidden"></p>
+<section id="voiceMatch" hidden aria-live="polite">
+ <div>Tỷ lệ khớp nội dung nhận diện</div>
+ <div id="matchRing" role="progressbar" aria-label="Khớp nội dung" aria-valuemin="0" aria-valuemax="100"><strong id="matchPercent"></strong><small id="matchLabel"></small></div>
+ <div class="matchRow">Cần đọc <b id="matchTarget"></b></div>
+ <div class="matchRow">Nhận diện chính <b id="matchHeard"></b></div>
+ <p id="matchOther"></p><strong id="matchNote"></strong>
+ <small>So sánh văn bản chính, không chấm thanh điệu hay chất lượng phát âm.</small>
+</section>
+<div id="voiceTools">
+<button id="voiceCheck" onclick="captureVoice(false)">Kiểm tra micro</button>
+<button id="voiceRecord" onclick="captureVoice(true)">Ghi để nghe lại</button>
+<audio id="voiceClip" controls hidden></audio>
+<details><summary>Chẩn đoán và trợ giúp iPhone</summary>
+<p id="voiceInfo"></p>
+<p>Trong Safari, mở cài đặt trang web và cho phép micro. Kiểm tra Đọc chính tả trong Cài đặt → Cài đặt chung → Bàn phím, Siri và kết nối mạng. Đóng ứng dụng khác đang dùng micro rồi thử lại.</p></details>
+<small>Nhận diện có thể dùng dịch vụ của trình duyệt. Bản ghi nghe lại chỉ ở thiết bị và bị xóa khi đổi mục hoặc đóng.</small></div></div></div>
 
 <div id="toastBox" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
  <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5"><span id="toastIcon">✅</span><span id="toastMessage"></span></div>
 </div>
 
 <script>
-const officialBoyaLessons = [
-{
- id:1, title:"Bài 1: 三封E-mail (Ba bức thư điện tử)", level:"Đơn nguyên 1 • Trang 2-3",
- words:[
-  {word:"商场",pinyin:"shāngchǎng",pos:"Danh từ (名)",meaning:"trung tâm thương mại, cửa hàng bách hóa",exampleCn:"她周末喜欢去逛商场，周末商场里的人特别多。",examplePinyin:"Tā zhōumò xǐhuan qù guàng shāngchǎng, zhōumò shāngchǎng lǐ de rén tèbié duō.",exampleVi:"Cuối tuần cô ấy thích đi dạo trung tâm thương mại, cuối tuần người ở đó cực kỳ đông.",naturalUsage:"Kết hợp tự nhiên: 一家商场, 大商场, 百货商场 (trung tâm bách hóa), 逛商场 (đi dạo TTTM)."},
-  {word:"吃素",pinyin:"chī sù",pos:"Động từ ly hợp (动)",meaning:"ăn chay",exampleCn:"你们吃素的人应该来中国，他天天吃素，身体却很好。",examplePinyin:"Nǐmen chī sù de rén yīnggāi lái Zhōngguó, tā tiāntiān chī sù, shēntǐ què hěn hǎo.",exampleVi:"Những người ăn chay như các bạn nên đến Trung Quốc, anh ấy ngày nào cũng ăn chay mà sức khỏe vẫn rất tốt.",naturalUsage:"Từ ly hợp: 吃过素, 吃了一年素. Trái nghĩa với 吃荤 (chī hūn - ăn mặn)."},
-  {word:"不仅",pinyin:"bùjǐn",pos:"Liên từ (连)",meaning:"không những, không chỉ",exampleCn:"中国菜里不仅有很多种素菜，而且做法也特别多。",examplePinyin:"Zhōngguó cài lǐ bùjǐn yǒu hěn duō zhǒng sùcài, érqiě zuòfǎ yě tèbié duō.",exampleVi:"Trong món ăn Trung Quốc không những có rất nhiều loại món chay, mà cách chế biến cũng đặc biệt phong phú.",naturalUsage:"Thường đi cặp: 「不仅……，而且 / 还 / 也……」 (Không những... mà còn...). Dùng nhiều trong văn viết và diễn đạt trang trọng."},
-  {word:"素菜",pinyin:"sùcài",pos:"Danh từ (名)",meaning:"món chay, món rau",exampleCn:"他点了两个素菜和一个汤。",exampleVi:"Anh ấy đã gọi hai món chay và một món canh.",naturalUsage:"Kết hợp với động từ 点 (gọi món): 点素菜; 做素菜 (nấu món chay)."},
-  {word:"做法",pinyin:"zuòfǎ",pos:"Danh từ (名)",meaning:"cách làm, cách chế biến",exampleCn:"这道菜的做法很简单，你很快就能学会。",exampleVi:"Cách làm món này rất đơn giản, bạn rất nhanh sẽ học được thôi.",naturalUsage:"Dùng cho cả cách nấu món ăn (菜的做法) lẫn cách giải quyết sự việc (这种做法很对 - cách làm này rất đúng)."},
-  {word:"茄子",pinyin:"qiézi",pos:"Danh từ (名)",meaning:"cà tím",exampleCn:"我一连吃了一个星期茄子，现在一点儿也不想吃了。",exampleVi:"Tôi đã ăn cà tím liền một tuần lễ, giờ chẳng muốn ăn cà tím chút nào nữa.",naturalUsage:"Món ăn quen thuộc: 烧茄子 (cà tím om), 鱼香茄子 (cà tím sốt hương cá)."},
-  {word:"一连",pinyin:"yīlián",pos:"Phó từ (副)",meaning:"liền một mạch, liên tục",exampleCn:"一连好几个星期，他都没有跟家里人联系。",exampleVi:"Liên tiếp mấy tuần liền, cậu ấy đều không liên lạc với người nhà.",naturalUsage:"Đứng trước động từ, phía sau bắt buộc phải có số lượng từ chỉ thời gian hoặc số lần (一连三天, 一连吃了五碗)."},
-  {word:"空儿",pinyin:"kòngr",pos:"Danh từ (名)",meaning:"thời gian rảnh rỗi",exampleCn:"有空儿给我写E-mail吧！明天下午两点以后我有空儿。",exampleVi:"Có thời gian rảnh thì viết E-mail cho mình nhé! Chiều mai sau 2 giờ mình rảnh.",naturalUsage:"Khẩu ngữ miền Bắc Trung Quốc hay thêm âm uốn lưỡi (儿). Cụm cố định: 有空儿 (rảnh), 没空儿 (bận), 抽空儿 (tranh thủ lúc rảnh)."},
-  {word:"恢复",pinyin:"huīfù",pos:"Động từ (动)",meaning:"hồi phục, khôi phục",exampleCn:"你爸爸身体恢复得越来越好，睡觉很好，吃得也挺多。",exampleVi:"Sức khỏe của bố con hồi phục ngày càng tốt, ngủ ngon, ăn cũng khá nhiều.",naturalUsage:"Thường dùng: 恢复健康 (hồi phục sức khỏe), 恢复得很好 (hồi phục rất tốt), 恢复工作 (quay lại làm việc)."},
-  {word:"血压",pinyin:"xuèyā",pos:"Danh từ (名)",meaning:"huyết áp",exampleCn:"我的血压现在没那么高了，不过我还是每天吃药。",exampleVi:"Huyết áp của mẹ bây giờ không cao như vậy nữa rồi, nhưng mẹ vẫn uống thuốc mỗi ngày.",naturalUsage:"Kết hợp: 高血压 (cao huyết áp), 低血压 (huyết áp thấp), 血压太高 (huyết áp quá cao)."},
-  {word:"结婚",pinyin:"jié hūn",pos:"Động từ ly hợp (动)",meaning:"kết hôn, cưới",exampleCn:"你大哥打算明年和丽丽结婚。",exampleVi:"Anh cả của con dự định năm sau kết hôn với Lệ Lệ.",naturalUsage:"Từ ly hợp: KHÔNG nói 「结婚丽丽」 mà phải nói 「和/跟丽丽结婚」. Có thể tách: 结过婚, 结了两次婚."},
-  {word:"老板",pinyin:"lǎobǎn",pos:"Danh từ (名)",meaning:"ông chủ, sếp",exampleCn:"他和原来的老板吵架了，一生气就离开了那家公司。",exampleVi:"Anh ấy cãi nhau với ông chủ cũ, vừa nổi giận liền nghỉ việc ở công ty đó.",naturalUsage:"Dùng gọi chủ cửa hàng, giám đốc công ty nhỏ hoặc gọi thân mật sếp trực tiếp."},
-  {word:"吵架",pinyin:"chǎo jià",pos:"Động từ ly hợp (动)",meaning:"cãi nhau",exampleCn:"他们俩从来没有和老板吵过架。",exampleVi:"Hai người họ chưa bao giờ cãi nhau với ông chủ.",naturalUsage:"Từ ly hợp: 和/跟某人吵架 (cãi nhau với ai), 吵了一架 (cãi nhau một trận)."},
-  {word:"生气",pinyin:"shēng qì",pos:"Động từ ly hợp (动)",meaning:"tức giận, giận dỗi",exampleCn:"哥哥很生老板的气，所以离开了公司。",exampleVi:"Anh trai rất giận ông chủ, vì thế đã rời khỏi công ty.",naturalUsage:"Cực kỳ lưu ý ngữ pháp Boya: KHÔNG nói 「生气老板」, phải nói 「生老板的气」 hoặc 「跟老板生气」!"},
-  {word:"公司",pinyin:"gōngsī",pos:"Danh từ (名)",meaning:"công ty",exampleCn:"他在一家合资公司找到了一份工作。",exampleVi:"Cậu ấy đã tìm được một công việc ở một công ty liên doanh.",naturalUsage:"Lượng từ dùng 「家」: 一家公司 (một công ty), 开公司 (mở công ty)."},
-  {word:"份",pinyin:"fèn",pos:"Lượng từ (量)",meaning:"phần, bản, suất (dùng cho công việc, quà, báo)",exampleCn:"他准备在国内找一份需要用汉语的工作。",exampleVi:"Cậu ấy chuẩn bị tìm một công việc cần dùng tiếng Trung ở trong nước.",naturalUsage:"Lượng từ chuẩn xác cho: 一份工作 (một công việc), 一份礼物 (một món quà), 一份报纸 (một tờ báo)."},
-  {word:"担心",pinyin:"dān xīn",pos:"Động từ ly hợp (动)",meaning:"lo lắng",exampleCn:"我有点儿为他担心，我们为她担了半天心。",exampleVi:"Mẹ hơi lo lắng cho anh ấy, chúng tôi lo cho cô ấy cả buổi trời.",naturalUsage:"Cấu trúc: 为某人担心 (lo lắng cho ai) hoặc 担心 + sự việc (担心他找不到工作)."},
-  {word:"电脑",pinyin:"diànnǎo",pos:"Danh từ (名)",meaning:"máy vi tính",exampleCn:"前一段时间我的电脑坏了，所以到现在才回复。",exampleVi:"Thời gian trước máy tính của mình bị hỏng, nên đến bây giờ mới trả lời được.",naturalUsage:"Lượng từ dùng 「台」(tái): 一台电脑 (một chiếc máy tính)."},
-  {word:"回复",pinyin:"huífù",pos:"Động từ (动)",meaning:"trả lời, hồi âm (thư, tin nhắn, đơn)",exampleCn:"朋友给你发了E-mail，你多长时间以后回复他们？",exampleVi:"Bạn bè gửi E-mail cho bạn, bao lâu sau thì bạn hồi âm cho họ?",naturalUsage:"Dùng cho văn bản/tin nhắn: 回复E-mail, 回复短信 (trả lời tin nhắn), 回复申请 (trả lời đơn xin việc)."},
-  {word:"发",pinyin:"fā",pos:"Động từ (动)",meaning:"gửi (thư, tin nhắn, ảnh)",exampleCn:"我昨天给爸爸妈妈发了一些我刚拍的照片。",exampleVi:"Hôm qua tôi đã gửi cho bố mẹ một ít ảnh tôi vừa chụp.",naturalUsage:"Cấu trúc: 给某人发 + E-mail / 短信 / 照片 / 微信."},
-  {word:"肯定",pinyin:"kěndìng",pos:"Phó từ (副)",meaning:"chắc chắn, khẳng định",exampleCn:"知道我们在中国见到谁了吗？你肯定猜不到，是毛毛。",exampleVi:"Biết tụi mình gặp ai ở Trung Quốc không? Cậu chắc chắn đoán không ra đâu, là Mao Mao đấy.",naturalUsage:"Thể hiện sự phán đoán rất chắc chắn của người nói: 明天肯定下雨 (Ngày mai chắc chắn mưa)."},
-  {word:"猜",pinyin:"cāi",pos:"Động từ (动)",meaning:"đoán",exampleCn:"你猜对了！这次我真的猜错了。",exampleVi:"Bạn đoán đúng rồi! Lần này tôi đoán sai thật rồi.",naturalUsage:"Hay đi kèm bổ ngữ kết quả: 猜对了 (đoán đúng), 猜错了 (đoán sai), 猜不到 (không đoán ra)."},
-  {word:"记得",pinyin:"jìde",pos:"Động từ (动)",meaning:"nhớ (còn nhớ)",exampleCn:"还记得吗？我们一起上汉语课的时候，毛毛老睡觉。",exampleVi:"Còn nhớ không? Hồi tụi mình học lớp tiếng Trung cùng nhau, Mao Mao toàn ngủ gật.",naturalUsage:"Nhấn mạnh ký ức vẫn còn lưu giữ, không quên. Phủ định dùng 不记得 (không nhớ)."},
-  {word:"毕业",pinyin:"bì yè",pos:"Động từ ly hợp (动)",meaning:"tốt nghiệp",exampleCn:"大学毕业后，他去了中国学习汉语。",exampleVi:"Sau khi tốt nghiệp đại học, cậu ấy đã sang Trung Quốc học tiếng Trung.",naturalUsage:"Lỗi sai kinh điển cần tránh: KHÔNG nói 「毕业大学」, phải nói 「大学毕业」 hoặc 「从北京大学毕业」!"},
-  {word:"设计",pinyin:"shèjì",pos:"Động từ (动)",meaning:"thiết kế",exampleCn:"他在一家广告设计公司工作。",exampleVi:"Anh ấy làm việc tại một công ty thiết kế quảng cáo.",naturalUsage:"Kết hợp: 设计服装 (thiết kế thời trang), 设计房屋 (thiết kế nhà ở), 设计广告 (thiết kế quảng cáo)."},
-  {word:"瘦",pinyin:"shòu",pos:"Tính từ (形)",meaning:"gầy, ốm",exampleCn:"他虽然吃得很多，不过还是很瘦。",examplePinyin:"Tā suīrán chī de hěn duō, bùguò háishì hěn shòu.",exampleVi:"Cậu ấy tuy ăn rất nhiều, nhưng vẫn rất gầy.",naturalUsage:"Trái nghĩa với 胖 (pàng - béo/mập). Dùng khen dáng người mảnh mai cũng có thể dùng 瘦."}
- ],
- exercises:[
-  {type:"context",question:"Theo ngữ pháp Bài 1 (Từ ly hợp - 离合词), câu nào sau đây diễn đạt đúng và tự nhiên nhất khi nói 'Anh trai tôi rất giận sếp'?",options:[
-   {text:"我哥哥很生老板的气。",correct:true,feedback:"Chính xác! 「生气」 là từ ly hợp nên tân ngữ chỉ người phải chèn vào giữa: 「生 + 某人 + 的气」 hoặc 「跟某人生气」."},
-   {text:"我哥哥很生气老板。",correct:false,feedback:"Sai ngữ pháp! Trong sách Boya trang 9 đã lưu ý rõ: 「生气」 là từ ly hợp, không mang trực tiếp tân ngữ phía sau (×生气他)."},
-   {text:"我哥哥老板很生气。",correct:false,feedback:"Sai trật tự câu, dễ gây hiểu nhầm thành 'Sếp của anh trai tôi tức giận'."}]},
-  {type:"collocation",question:"Hoàn thành câu hội thoại sử dụng từ vựng Bài 1:\nA: 你大哥打算什么时候和丽丽______？\nB: 明年春节以后，他们现在已经开始准备了。",options:[
-   {text:"结婚 (jié hūn)",correct:true,feedback:"Chuẩn xác! Cấu trúc 「和/跟某人结婚」 (kết hôn với ai) dùng đúng chuẩn từ ly hợp của Bài 1."},
-   {text:"恢复 (huīfù)",correct:false,feedback:"「恢复」 nghĩa là hồi phục (sức khỏe), không hợp ngữ cảnh."},
-   {text:"设计 (shèjì)",correct:false,feedback:"「设计」 nghĩa là thiết kế, không đi với 「和丽丽」 theo nghĩa này."}]},
-  {type:"sentence",question:"Sắp xếp các từ sau thành câu đúng ngữ pháp Bài 1:",words:["中国菜里","不仅","素菜","有很多种","而且","做法也特别多"],answer:"中国菜里不仅有很多种素菜而且做法也特别多",translation:"Trong món ăn Trung Quốc không những có rất nhiều loại món chay mà cách làm cũng đặc biệt nhiều."},
-  {type:"translation",vietnamese:"Anh ấy ngày nào cũng ăn chay, nhưng sức khỏe lại rất tốt.",hints:["天天","吃素","却","身体很好"],answers:["他天天吃素，身体却很好。","他天天吃素,身体却很好。","他天天吃素，身体却很好"],sampleCn:"他天天吃素，身体却很好。",samplePinyin:"Tā tiāntiān chī sù, shēntǐ què hěn hǎo.",explanation:"Dùng 「天天吃素」 (ngày nào cũng ăn chay) và phó từ chuyển ý 「却」 (lại/nhưng) đứng sau chủ ngữ 「身体」 để tạo sắc thái tự nhiên chuẩn sách Boya."},
-  {type:"translation",vietnamese:"Hôm qua tôi đã gửi cho bố mẹ một ít ảnh tôi vừa chụp.",hints:["给……发","刚","照片"],answers:["我昨天给爸爸妈妈发了一些我刚拍的照片。","我昨天给爸爸妈妈发了一些我刚拍的照片","昨天我给爸爸妈妈发了一些我刚拍的照片。"],sampleCn:"我昨天给爸爸妈妈发了一些我刚拍的照片。",samplePinyin:"Wǒ zuótiān gěi bàba māma fā le yīxiē wǒ gāng pāi de zhàopiàn.",explanation:"Cấu trúc 「给某人发 + 照片」 (gửi ảnh cho ai) kết hợp với 「刚」 (vừa mới) chỉ hành động xảy ra cách đây không lâu."}
- ]
-}
-/*MORE_LESSONS*/
-];
-
 // ---- State ----
 const CUSTOM_KEY='boya_custom_lessons_v1';
-let customLessons=[];
-try{customLessons=JSON.parse(localStorage.getItem(CUSTOM_KEY))||[]}catch(e){customLessons=[]}
-let lessons=officialBoyaLessons.concat(customLessons);
-let currentLessonId=lessons[0].id,currentMode='vocab',currentExerciseType='context',currentQuestionIndex=0;
+let lessons=[];
+let currentLessonId=null,currentMode='vocab',currentExerciseType='context',currentQuestionIndex=0;
 let hidePinyin=false,hideMeaning=false,searchQuery='',selectedSentenceWords=[];
 const $=id=>document.getElementById(id);
 const EX_TYPES=[['context','Dạng 1 • Ngữ cảnh','Diễn đạt tự nhiên','Sắc thái & ngữ pháp'],['collocation','Dạng 2 • Kết hợp từ','Hội thoại thực tế','Từ bài này + bài trước'],['sentence','Dạng 3 • Đặt câu','Sắp xếp trật tự từ','Ngữ pháp trọng tâm'],['translation','Dạng 4 • Dịch Việt → Trung','Chuyển câu tiếng Trung','Gõ câu & đối chiếu mẫu']];
 
-window.onload=function(){renderLessonTabs();renderExTypeBar();setModeButtons();renderCurrentView()};
-
-function saveCustom(){try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(customLessons))}catch(e){}}
 
 function renderLessonTabs(){
- $('lessonTabsContainer').innerHTML=lessons.map(l=>`<button onclick="selectLesson(${l.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${l.id===currentLessonId?'bg-brand-600 text-white shadow-sm':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${l.title}</button>`).join('');
+ $('lessonTabsContainer').innerHTML=lessons.map(l=>`<button onclick="selectLesson(${l.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${l.id===currentLessonId?'bg-brand-600 text-white shadow-sm':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHTML(l.title)}</button>`).join('');
  updateScopeBanner();
 }
 function selectLesson(id){currentLessonId=id;currentQuestionIndex=0;selectedSentenceWords=[];window.currentShuffledBank=null;renderLessonTabs();renderCurrentView()}
 function updateScopeBanner(){
  const i=lessons.findIndex(l=>l.id===currentLessonId),cur=lessons[i],prev=lessons.slice(0,i).map(l=>l.title.split(':')[0]),n=cur.title.split(':')[0];
- $('scopeDescription').innerHTML=prev.length?`Bài tập bám sát từ vựng <strong>${n}</strong> kết hợp ôn tập <strong>${prev.join(', ')}</strong> (${cur.level}).`:`Bài tập bám sát 100% bảng từ vựng và ngữ pháp của <strong>${n}</strong> (${cur.level}).`;
- $('wordCountBadge').textContent=`Số từ trọng tâm trong sách: ${cur.words.length} từ`;
+ $('scopeDescription').innerHTML=prev.length?`Bài tập bám sát từ vựng <strong>${n}</strong> kết hợp ôn tập <strong>${prev.join(', ')}</strong> (${cur.level}).`:`Luyện từ vựng và ngữ pháp của <strong>${n}</strong> (${cur.level}).`;
+ if(cur.name)$('scopeDescription').append(document.createTextNode(' · '+showTriple(cur.name)))
+ if(cur.privateCopy)$('scopeDescription').append(document.createTextNode(' · Còn bản riêng trong Thư viện GitHub.'))
+ $('wordCountBadge').textContent=`Số từ trong bài: ${cur.words.length} từ`;
 }
 function setModeButtons(){
  const on="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-brand-700 shadow-sm",off="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
@@ -202,21 +186,21 @@ function renderVocabList(){
   $('searchResultBanner').classList.remove('hidden');
   $('searchStatusText').textContent=words.length?`Tìm thấy ${words.length} từ khớp với "${searchQuery}" trong sách Boya đã nạp.`:`Không tìm thấy từ "${searchQuery}" trong các bài đã nạp.`;
  }else $('searchResultBanner').classList.add('hidden');
- if(!words.length){box.innerHTML=`<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-slate-500 text-sm mb-3">Từ "${searchQuery}" chưa có trong các bài hiện tại hoặc nằm ở các bài sau.</p><button onclick="lookupHanzii()" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold">Tra cứu trên Hanzii Dictionary ↗</button></div>`;return}
- box.innerHTML=words.map((w,i)=>{const bare=w.word.replace(/…/g,'');return `
+ if(!words.length){box.innerHTML=`<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-slate-500 text-sm mb-3">Từ "${escapeHTML(searchQuery)}" chưa có trong các bài hiện tại hoặc nằm ở các bài sau.</p><button onclick="lookupHanzii()" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold">Tra cứu trên Hanzii Dictionary ↗</button></div>`;return}
+ box.innerHTML=words.map((w,i)=>{const bare=stripW(w.word);return `
  <div class="bg-white rounded-2xl p-5 border border-slate-200 card-hover flex flex-col justify-between"><div>
   <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
-   <div class="flex items-baseline gap-2.5 flex-wrap"><span class="text-xs font-bold text-slate-300">#${i+1}</span><span class="w-12 h-12 self-center rounded-2xl bg-slate-50 border border-slate-100 inline-flex items-center justify-center text-3xl" title="Hình minh hoạ">${emo(w)}</span><span class="cn text-3xl font-bold text-slate-900">${w.word}</span>
+   <div class="flex items-baseline gap-2.5 flex-wrap"><span class="text-xs font-bold text-slate-300">#${i+1}</span><span class="w-12 h-12 self-center rounded-2xl bg-slate-50 border border-slate-100 inline-flex items-center justify-center text-3xl" title="Hình minh hoạ" aria-label="${emo(w)==='❔'?'Cần bổ sung biểu tượng':escapeHTML(w.meaning)}">${escapeHTML(emo(w))}</span><span class="cn text-3xl font-bold text-slate-900">${w.word}</span>
     <span class="text-sm font-semibold text-brand-600 ${hidePinyin?'opacity-0 select-none':''}">${w.pinyin}</span>
-    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${w.pos||'Từ vựng'}</span>
+    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${w.pos.replace(/ *[（(][一-鿿]+[）)]/g,'')||'Từ vựng'}</span>
     ${global?`<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">${w.lessonTag}</span>`:''}</div>
-   <div class="flex items-center gap-1.5 shrink-0"><button onclick="speakChinese('${bare}')" title="Nghe phát âm" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-50">🔊</button><button onclick="openPron('${bare}')" title="Luyện phát âm" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-50">🎤</button><button onclick="lookupSpecificWord('${bare}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium">Hanzii ↗</button></div>
+   <div class="flex items-center gap-1.5 shrink-0"><button onclick="speakChinese(${handlerArg(bare)})" title="Nghe phát âm" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-50">🔊</button><button onclick="openPron(${handlerArg(bare)})" title="Luyện phát âm" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-50">🎤</button><button onclick="lookupSpecificWord(${handlerArg(bare)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium">Hanzii ↗</button></div>
   </div>
   <div class="mt-3 ${hideMeaning?'opacity-0 select-none':''}"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nghĩa tiếng Việt:</span><p class="text-base font-bold text-slate-800 mt-0.5">${w.meaning}</p></div>
-  <div class="mt-3 bg-jade-50 border border-jade-100 rounded-xl p-3"><div class="text-xs font-bold text-jade-700 mb-1">💡 Cách dùng tự nhiên &amp; Lưu ý ngữ pháp Boya:</div><p class="text-xs text-slate-700 leading-relaxed">${w.naturalUsage}</p></div>
+  <div class="mt-3 ${hideMeaning||hidePinyin?'hidden':''} bg-jade-50 border border-jade-100 rounded-xl p-3"><div class="text-xs font-bold text-jade-700 mb-1">💡 Cách dùng tự nhiên &amp; Lưu ý ngữ pháp Boya:</div><p class="text-xs text-slate-700 leading-relaxed">${w.naturalUsage}</p>${detailsFor(w)}</div>
  </div>
  <div class="mt-3 pt-3 border-t border-slate-100">
-  <div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ví dụ chuẩn giáo trình:</span><button onclick="speakChinese('${w.exampleCn}')" class="text-xs text-brand-600 hover:underline font-medium">🔊 Nghe câu</button></div>
+  <div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ví dụ:</span><button onclick="speakChinese(${handlerArg(w.exampleCn)})" class="text-xs text-brand-600 hover:underline font-medium">🔊 Nghe câu</button></div>
   <p class="cn text-sm font-medium text-slate-900 mt-1">${w.exampleCn}</p>
   <p class="text-xs font-medium text-brand-600 mt-0.5 ${hidePinyin?'opacity-0 select-none':''}">${w.examplePinyin||''}</p>
   <p class="text-xs text-slate-500 mt-0.5 italic ${hideMeaning?'opacity-0 select-none':''}">${w.exampleVi}</p>
@@ -237,22 +221,25 @@ function renderExTypeBar(){
 }
 function setExerciseType(t){currentExerciseType=t;currentQuestionIndex=0;selectedSentenceWords=[];window.currentShuffledBank=null;renderExTypeBar();renderPracticeExercise()}
 const EMOJI={商场:'🏬',吃素:'🥗',不仅:'➕',素菜:'🥬',做法:'🍳',茄子:'🍆',一连:'🔁',空儿:'🕒',恢复:'💪',血压:'🩺',结婚:'💍',老板:'👔',吵架:'🗯️',生气:'😠',公司:'🏢',份:'📄',担心:'😟',电脑:'💻',回复:'📩',发:'📤',肯定:'✅',猜:'🤔',记得:'🧠',毕业:'🎓',设计:'📐',瘦:'🧍'};
-const emo=w=>EMOJI[w.word]||w.emoji||'📝';
-const stripW=s=>s.replace(/[…()（）]/g,'');
+const meaningIcons=new Map([['sách','📚'],['mua','🛒'],['nhật ký','📔'],['điện thoại','📱'],['nước','💧'],['xe đạp','🚲'],['đọc','📖'],['học tập','📚']]);
+const emo=w=>w.emoji || EMOJI[w.word] || meaningIcons.get(w.meaning.trim().toLowerCase()) || '❔';
+const stripW=s=>s==="老（是）"?"老是":s.replace(/[…()（）]/g,'');
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const keyOf=e=>(e.question||'')+(e.answer||'')+(e.vietnamese||'');
 const exCache={};
-function chunk(w){const b=stripW(w.word),c=[];w.exampleCn.split(/[，。！？；：、,.!?;:“”]/).filter(Boolean).forEach(s=>{const i=s.indexOf(b);c.push(...(i>=0?[s.slice(0,i),b,s.slice(i+b.length)]:s.length>6?s.match(/.{1,3}/g):[s]).filter(Boolean))});return c.length>=3&&c.length<=9&&new Set(c).size===c.length?c:null}
+function chunk(w){const b=stripW(w.word),c=[];w.exampleCn.split(/[，。！？；：、,.!?;:“”]/).filter(Boolean).forEach(s=>{const i=s.indexOf(b);c.push(...(i>=0?[s.slice(0,i),b,s.slice(i+b.length)]:s.length>6?s.match(/.{1,3}/g):[s]).filter(Boolean))});return c.length>=2&&c.length<=9&&new Set(c).size===c.length?c:null}
 function buildPool(i,type){
  const L=lessons[i],W=sh(L.words),P=[];for(let j=0;j<=i;j++)P.push(...lessons[j].words);
- const out=L.exercises.filter(e=>e.type===type).slice(0,10),seen=new Set(out.map(keyOf));
+ const out=L.exercises.filter(e=>e.type===type).map(e=>classicExercise(L,e)),seen=new Set(out.map(keyOf));
  const mc=(q,right,wrong,fb)=>({type,question:q,options:sh([{text:right,correct:true,feedback:fb},...wrong.map(([t,f])=>({text:t,correct:false,feedback:f}))])});
  let n=0,g=0;
  while(out.length<10&&g++<80){
-  const k=n++,w=W[k%W.length],kind=(k+Math.floor(k/W.length))%4,d=sh(P.filter(x=>x.word!==w.word)).slice(0,2),b=stripW(w.word);
-  if(d.length<2)continue;let q;
+  if(!W.length)break; const k=n++,w=W[k%W.length],kind=(k%W.length+Math.floor(k/W.length))%4,d=sh(P.filter(x=>x.word!==w.word)).slice(0,2),b=stripW(w.word);
+  if(d.length<2 && ['context','collocation'].includes(type))continue;let q;
+  if(type==='collocation'&&(!w.exampleCn||!w.exampleVi))continue;
+  if(type==='translation'&&kind%2&&(!w.exampleCn||!w.exampleVi))continue;
   if(type==='context'){
-   if(kind===0)q=mc(`Từ "${w.word}" (${w.pinyin}) có nghĩa là gì?`,w.meaning,d.map(x=>[x.meaning,`Chưa đúng. Đây là nghĩa của "${x.word}".`]),`Chính xác! ${w.word} = ${w.meaning}. ${w.naturalUsage}`);
+   if(kind===0||!w.pinyin||!w.naturalUsage)q=mc(`Từ "${w.word}" (${w.pinyin}) có nghĩa là gì?`,w.meaning,d.map(x=>[x.meaning,`Chưa đúng. Đây là nghĩa của "${x.word}".`]),`Chính xác! ${w.word} = ${w.meaning}. ${w.naturalUsage}`);
    else if(kind===1)q=mc(`Từ nào có nghĩa "${w.meaning}"?`,`${w.word} (${w.pinyin})`,d.map(x=>[`${x.word} (${x.pinyin})`,`Chưa đúng. "${x.word}" nghĩa là "${x.meaning}".`]),`Chính xác! ${w.naturalUsage}`);
    else if(kind===2)q=mc(`Chữ Hán nào đọc là "${w.pinyin}"?`,w.word,d.map(x=>[x.word,`Chưa đúng. "${x.word}" đọc là ${x.pinyin}.`]),`Chính xác! ${w.word} (${w.pinyin}) – ${w.meaning}.`);
    else q=mc(`Lưu ý cách dùng nào đúng với từ "${w.word}"?`,w.naturalUsage,d.map(x=>[x.naturalUsage,`Chưa đúng. Đây là ghi chú của từ "${x.word}".`]),`Chính xác! ${w.word}: ${w.meaning}.`);
@@ -264,57 +251,45 @@ function buildPool(i,type){
    q={type,question:'Sắp xếp các cụm sau thành câu hoàn chỉnh:',words:sh(c),answer:c.join(''),translation:w.exampleVi};
   }else if(kind%2===0)q={type,vietnamese:`Từ tiếng Trung có nghĩa: "${w.meaning}"`,hints:[w.pinyin],answers:[b,w.word],sampleCn:w.word,samplePinyin:w.pinyin,explanation:`${w.meaning}. ${w.naturalUsage}`};
   else q={type,vietnamese:w.exampleVi,hints:[w.word],answers:[w.exampleCn],sampleCn:w.exampleCn,samplePinyin:w.examplePinyin||'',explanation:`Từ trọng tâm: ${w.word} (${w.pinyin}) – ${w.meaning}. ${w.naturalUsage}`};
-  if(seen.has(keyOf(q)))continue;seen.add(keyOf(q));out.push(q);
+  if(q.options && (q.options.some(o=>!o.text)||new Set(q.options.map(o=>o.text)).size!==q.options.length))continue; q.focus=w.word; if(seen.has(keyOf(q)))continue;seen.add(keyOf(q));out.push(q);
  }
  return out;
 }
 function getAvailableExercises(){const i=lessons.findIndex(l=>l.id===currentLessonId),k=currentLessonId+currentExerciseType;return exCache[k]||(exCache[k]=buildPool(i,currentExerciseType))}
 
 // ---- Pronunciation practice ----
-let pronWord=null,pronTarget='w',pronRec=null;
+let pronWord=null,pronTarget='w';
 function openPron(b){pronWord=lessons.flatMap(l=>l.words).find(w=>stripW(w.word)===b);if(!pronWord)return;setPronTarget('w');const m=$('pronModal');m.classList.remove('hidden');m.classList.add('flex')}
-function closePron(){try{pronRec&&pronRec.abort()}catch(e){}speechSynthesis.cancel();const m=$('pronModal');m.classList.add('hidden');m.classList.remove('flex')}
+function closePron(){resetVoice();const m=$('pronModal');m.classList.add('hidden');m.classList.remove('flex')}
 function pronTxt(){return pronTarget==='w'?stripW(pronWord.word):pronWord.exampleCn}
-function setPronTarget(t){pronTarget=t;const on='flex-1 py-2 rounded-lg text-sm font-semibold bg-white text-brand-700 shadow-sm',off='flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600';$('pronTabW').className=t==='w'?on:off;$('pronTabS').className=t==='s'?on:off;$('pronText').textContent=pronTxt();$('pronPinyin').textContent=t==='w'?pronWord.pinyin:(pronWord.examplePinyin||'');$('pronMeaning').textContent=t==='w'?pronWord.meaning:pronWord.exampleVi;$('pronResult').classList.add('hidden')}
-function pronListen(){speakChinese(pronTxt())}
-function sim(a,b){const m=a.length,n=b.length;if(!m||!n)return 0;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)}
-function pronMsg(cls,html){const r=$('pronResult');r.className='mt-4 p-4 rounded-2xl text-sm border '+cls;r.innerHTML=html}
-const WARN='bg-amber-50 border-amber-200 text-amber-900';
-function pronRecord(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){pronMsg(WARN,'Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở trang bằng Chrome hoặc Edge (máy tính hoặc Android).');return}
- const btn=$('pronMic');speechSynthesis.cancel();pronRec=new SR();pronRec.lang='zh-CN';pronRec.maxAlternatives=5;pronRec.interimResults=false;
- btn.textContent='🔴 Đang nghe... hãy nói';$('pronResult').classList.add('hidden');
- pronRec.onresult=e=>{const alts=Array.from(e.results[0]).map(a=>a.transcript),t=norm(pronTxt());let best=0,heard=alts[0];alts.forEach(a=>{const s=sim(norm(a),t);if(s>best){best=s;heard=a}});
-  const p=Math.round(best*100),[c,msg]=best>=.99?['bg-jade-50 border-jade-200 text-jade-900','🎉 Phát âm chuẩn! Máy nghe đúng từ bạn nói.']:best>=.5?[WARN,'👍 Gần đúng rồi. Hãy nghe mẫu, chú ý thanh điệu rồi thử lại.']:['bg-red-50 border-red-200 text-red-900','🔁 Chưa khớp. Nghe mẫu vài lần, nói chậm và rõ từng âm tiết.'];
-  pronMsg(c,`<p><strong>${msg}</strong></p><p class="mt-2 text-xs">Máy nghe được: <span class="cn font-bold text-base">${heard.replace(/[<>&]/g,'')}</span> · Độ khớp: <strong>${p}%</strong></p>`);if(best>=.99)showToast('Phát âm chuẩn!','🎉')};
- pronRec.onerror=e=>pronMsg(WARN,e.error==='not-allowed'||e.error==='service-not-allowed'?'Chưa được cấp quyền micro. Hãy cho phép micro cho trang này (nếu vẫn bị chặn, hãy mở trang trong một tab riêng).':e.error==='no-speech'?'Mình chưa nghe thấy giọng bạn, hãy thử nói lại nhé.':'Không nhận diện được ('+e.error+'), hãy thử lại.');
- pronRec.onend=()=>{btn.textContent='🎤 Bấm để nói'};
- try{pronRec.start()}catch(e){}
-}
+function setPronTarget(t){resetVoice();$("voiceMatch").hidden=true;pronTarget=t;const on='flex-1 py-2 rounded-lg text-sm font-semibold bg-white text-brand-700 shadow-sm',off='flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600';$('pronTabW').className=t==='w'?on:off;$('pronTabS').className=t==='s'?on:off;$('pronText').textContent=pronTxt();$('pronPinyin').textContent=t==='w'?pronWord.pinyin:(pronWord.examplePinyin||'');$('pronMeaning').textContent=t==='w'?pronWord.meaning:pronWord.exampleVi;$('pronResult').classList.add('hidden')}
+function pronListen(){if(!voiceSession){$("voiceClip").pause();speakChinese(pronTxt())}}
 function cur(){const p=getAvailableExercises();return[p,p[currentQuestionIndex%p.length]]}
 const NEXT=`<button onclick="nextQuestion()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl">Tiếp theo →</button>`;
 function renderPracticeExercise(){
+ renderQuestion();maskExercise()
+}
+function renderQuestion(){
  const box=$('exerciseContainer'),[pool,q]=cur();
  if(!pool.length){box.innerHTML=`<p class="text-sm text-slate-500 text-center py-8">Chưa có bài tập cho dạng này ở bài học hiện tại.</p>`;return}
  const head=(label,cls)=>`<div class="flex items-center justify-between text-xs text-slate-400 mb-4"><span class="font-semibold ${cls} px-2.5 py-1 rounded-lg">${label}</span><span>Câu ${currentQuestionIndex%pool.length+1} / ${pool.length}</span></div>`;
  if(q.type==='context'||q.type==='collocation'){
   box.innerHTML=head(q.type==='context'?'Tình huống giao tiếp & Ngữ pháp':'Kết hợp từ & Hội thoại thực tế','text-brand-600 bg-brand-50')+
-  `<p class="text-base font-semibold text-slate-800 whitespace-pre-line leading-relaxed mb-6">${q.question}</p><div class="space-y-3">`+
-  q.options.map((o,i)=>`<button onclick="checkMultipleChoice(${i})" id="optBtn_${i}" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-slate-50 transition flex items-center justify-between"><span class="cn text-base font-medium text-slate-800">${o.text}</span><span class="text-xs text-slate-400">Chọn →</span></button>`).join('')+
+  `<p class="text-base font-semibold text-slate-800 whitespace-pre-line leading-relaxed mb-6">${questionHints(q.question)}</p><div class="space-y-3">`+
+  q.options.map((o,i)=>`<button onclick="checkMultipleChoice(${i})" id="optBtn_${i}" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-slate-50 transition flex items-center justify-between"><span class="cn text-base font-medium text-slate-800">${optionHints(o.text)}</span><span class="text-xs text-slate-400">Chọn →</span></button>`).join('')+
   `</div><div id="feedbackBox" class="hidden mt-5 p-4 rounded-2xl text-sm leading-relaxed"></div><div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">${NEXT}</div>`;
  }else if(q.type==='sentence'){
   if(!selectedSentenceWords.length&&!window.currentShuffledBank)window.currentShuffledBank=[...q.words].sort(()=>Math.random()-.5);
   box.innerHTML=head('Luyện tư duy trật tự câu chuẩn sách Boya','text-jade-700 bg-jade-50')+
-  `<p class="text-base font-semibold text-slate-800 mb-2">${q.question}</p><p class="text-xs text-slate-500 mb-5">Gợi ý nghĩa tiếng Việt: <em>"${q.translation}"</em></p>
+  `<p class="text-base font-semibold text-slate-800 mb-2">${q.question}</p><p class="text-xs text-slate-500 mb-5"><span data-vi>Gợi ý nghĩa tiếng Việt: <em>"${q.translation}"</em></span></p>
   <div class="min-h-[64px] p-3.5 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-wrap items-center gap-2 mb-4">${selectedSentenceWords.length?selectedSentenceWords.map((w,i)=>`<button onclick="removeSentenceWord(${i})" class="cn px-3.5 py-2 bg-brand-600 text-white rounded-xl text-base font-medium">${w}</button>`).join(''):'<span class="text-xs text-slate-400">Nhấn vào các thẻ từ bên dưới để ghép thành câu hoàn chỉnh...</span>'}</div>
-  <div class="flex flex-wrap gap-2 mb-6">${window.currentShuffledBank.map(w=>{const u=selectedSentenceWords.includes(w);return `<button onclick="addSentenceWord('${w}')" ${u?'disabled':''} class="cn px-4 py-2 rounded-xl text-base font-medium border ${u?'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed':'bg-white text-slate-800 border-slate-200 hover:border-brand-500 shadow-sm'}">${w}</button>`}).join('')}</div>
+  <div class="flex flex-wrap gap-2 mb-6">${window.currentShuffledBank.map(w=>{const u=selectedSentenceWords.includes(w);return `<button onclick="addSentenceWord(${handlerArg(w)})" ${u?'disabled':''} class="cn px-4 py-2 rounded-xl text-base font-medium border ${u?'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed':'bg-white text-slate-800 border-slate-200 hover:border-brand-500 shadow-sm'}">${w}</button>`}).join('')}</div>
   <div id="sentenceFeedback" class="hidden mb-4 p-4 rounded-2xl text-sm"></div>
   <div class="flex items-center justify-between pt-4 border-t border-slate-100"><button onclick="resetSentenceBuilder()" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">↺ Làm lại câu này</button><div class="flex gap-2"><button onclick="checkSentenceOrder()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl">Kiểm tra đáp án</button>${NEXT}</div></div>`;
  }else{
   box.innerHTML=head('Dịch Việt → Trung chuẩn văn phong Boya','text-brand-700 bg-brand-50')+
   `<p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Câu tiếng Việt cần chuyển sang tiếng Trung:</p><p class="text-lg font-bold text-slate-900 leading-relaxed mb-4">"${q.vietnamese}"</p>
-  <div class="flex flex-wrap items-center gap-2 mb-4"><span class="text-xs font-semibold text-slate-500">Từ/cấu trúc gợi ý:</span>${(q.hints||[]).map(h=>`<span class="cn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${h}</span>`).join('')}</div>
+  <div class="flex flex-wrap items-center gap-2 mb-4"><span class="text-xs font-semibold text-slate-500">Từ/cấu trúc gợi ý:</span>${(q.hints||[]).map(h=>`<span class="cn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${/\p{Script=Han}/u.test(h)?h:'<span data-pin>'+h+'</span>'}</span>`).join('')}</div>
   <textarea id="translationInput" rows="3" placeholder="Gõ câu tiếng Trung của bạn tại đây..." class="cn w-full p-3.5 mb-4 border border-slate-300 focus:border-brand-500 rounded-2xl text-base outline-none"></textarea>
   <div id="translationFeedback" class="hidden mb-4 p-4 rounded-2xl text-sm leading-relaxed"></div>
   <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100"><button onclick="revealSampleTranslation()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">👁️ Xem đáp án mẫu</button><div class="flex gap-2"><button onclick="checkTranslationAnswer()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl">Kiểm tra bản dịch</button>${NEXT}</div></div>`;
@@ -322,18 +297,22 @@ function renderPracticeExercise(){
 }
 function checkMultipleChoice(sel){
  const[,q]=cur(),ch=q.options[sel],fb=$('feedbackBox');
- q.options.forEach((o,i)=>{const b=$('optBtn_'+i);if(o.correct)b.className="w-full text-left p-4 rounded-2xl border-2 border-jade-600 bg-jade-50 flex items-center justify-between";else if(i===sel)b.className="w-full text-left p-4 rounded-2xl border-2 border-red-500 bg-red-50 flex items-center justify-between"});
- fb.classList.remove('hidden');
- if(ch.correct){fb.className="mt-5 p-4 rounded-2xl text-sm leading-relaxed bg-jade-50 border border-jade-200 text-jade-900";fb.innerHTML=`<strong>✅ Chính xác!</strong> ${ch.feedback}`;speakChinese(ch.text)}
- else{fb.className="mt-5 p-4 rounded-2xl text-sm leading-relaxed bg-red-50 border border-red-200 text-red-900";fb.innerHTML=`<strong>❌ Chưa chuẩn xác:</strong> ${ch.feedback}`}
+ if(fb.textContent)return;
+ q.options.forEach((o,i)=>{const b=$('optBtn_'+i);b.disabled=true;b.lastElementChild.textContent='';markChoice(b,o.correct,i===sel)});
+ const right=q.options.find(o=>o.correct);
+ fb.className="reviewAnswer";
+ fb.innerHTML=reviewHeading(ch.correct)+reviewLine("Bạn chọn",ch.text)+reviewLine("Đáp án đúng",right.text)+reviewLine("",ch.feedback||'');
+ finishExercise(q,ch.correct,fb)
 }
 function addSentenceWord(w){if(!selectedSentenceWords.includes(w)){selectedSentenceWords.push(w);renderPracticeExercise()}}
 function removeSentenceWord(i){selectedSentenceWords.splice(i,1);renderPracticeExercise()}
 function resetSentenceBuilder(){selectedSentenceWords=[];renderPracticeExercise()}
 function checkSentenceOrder(){
  const[,q]=cur(),fb=$('sentenceFeedback');fb.classList.remove('hidden');
- if(selectedSentenceWords.join('')===q.answer){fb.className="mb-4 p-4 rounded-2xl text-sm bg-jade-50 border border-jade-200 text-jade-900";fb.innerHTML=`<strong>🎉 Tuyệt vời!</strong> Câu hoàn chỉnh: <span class="cn font-bold">${q.answer}</span>`;speakChinese(q.answer)}
+ if(selectedSentenceWords.join('')===q.answer){fb.className="mb-4 p-4 rounded-2xl text-sm bg-jade-50 border border-jade-200 text-jade-900";fb.innerHTML=`<strong>🎉 Tuyệt vời!</strong> Câu hoàn chỉnh: <span class="cn font-bold">${q.answer}</span>`}
  else{fb.className="mb-4 p-4 rounded-2xl text-sm bg-amber-50 border border-amber-200 text-amber-900";fb.innerHTML=`<strong>💡 Gợi ý:</strong> Trật tự chưa khớp lắm. Đáp án chuẩn trong sách: <span class="cn font-bold">${q.answer}</span>`}
+ fb.innerHTML=reviewLine("Bạn xếp",selectedSentenceWords.join("")||"Chưa xếp từ")+fb.innerHTML+reviewLine("Đáp án", [q.answer,q.samplePinyin,q.translation].filter(Boolean).join(" · "));
+ finishExercise(q,selectedSentenceWords.join('')===q.answer,fb)
 }
 const norm=s=>(s||'').trim().replace(/\s+/g,'').replace(/[。，！？；：、“”‘’,.!?;:'"]/g,'');
 function transBox(q,cls,title,pCls){return `<p><strong>${title}</strong></p><p class="cn text-base font-bold mt-1">${q.sampleCn}</p><p class="text-xs font-medium ${pCls} mt-0.5">${q.samplePinyin||''}</p><p class="text-xs mt-2">${q.explanation||''}</p>`}
@@ -341,46 +320,26 @@ function checkTranslationAnswer(){
  const[,q]=cur(),fb=$('translationFeedback'),raw=($('translationInput')||{value:''}).value.trim();
  if(!raw){showToast('Hãy nhập câu tiếng Trung trước khi kiểm tra nhé!','⚠️');return}
  const ok=(q.answers||[q.sampleCn]).some(a=>norm(a)===norm(raw));fb.classList.remove('hidden');
- if(ok){fb.className="mb-4 p-4 rounded-2xl text-sm bg-jade-50 border border-jade-200 text-jade-900";fb.innerHTML=transBox(q,'','🎉 Chính xác và tự nhiên!','text-jade-700');speakChinese(q.sampleCn)}
+ if(ok){fb.className="mb-4 p-4 rounded-2xl text-sm bg-jade-50 border border-jade-200 text-jade-900";fb.innerHTML=transBox(q,'','🎉 Chính xác và tự nhiên!','text-jade-700')}
  else{fb.className="mb-4 p-4 rounded-2xl text-sm bg-amber-50 border border-amber-200 text-amber-900";fb.innerHTML=transBox(q,'','💡 Đối chiếu với câu chuẩn giáo trình:','text-amber-800')}
+ fb.innerHTML=reviewLine("Bạn nhập",raw)+fb.innerHTML+reviewLine("Nghĩa",q.vietnamese)+reviewLine("Cách dịch khác",(q.alternatives||[]).map(showTriple).join(" / "));
+ finishExercise(q,ok,fb)
 }
-function revealSampleTranslation(){const[,q]=cur(),fb=$('translationFeedback');fb.classList.remove('hidden');fb.className="mb-4 p-4 rounded-2xl text-sm bg-slate-50 border border-slate-200 text-slate-800";fb.innerHTML=transBox(q,'','📖 Đáp án mẫu:','text-brand-600')}
+function revealSampleTranslation(){const[,q]=cur(),fb=$('translationFeedback');maskExercise(true);fb.dataset.scored='true';fb.classList.remove('hidden');fb.className="mb-4 p-4 rounded-2xl text-sm bg-slate-50 border border-slate-200 text-slate-800";fb.innerHTML=transBox(q,'','📖 Đáp án mẫu:','text-brand-600')}
 function nextQuestion(){currentQuestionIndex++;selectedSentenceWords=[];window.currentShuffledBank=null;renderPracticeExercise()}
 
 // ---- Import custom lesson ----
-function openImportModal(){$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài bạn thêm sẽ được lưu trong trình duyệt này.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
+function openImportModal(){$("updateImport").hidden=true;$("importModal").firstElementChild.scrollTop=0;$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài nhập ở đây chỉ lưu trên trình duyệt này. Để dùng trên mọi thiết bị, gửi JSON cho Codex.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
 function closeImportModal(){const m=$('importModal');m.classList.add('hidden');m.classList.remove('flex')}
-function handleFileUpload(e){
- const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=ev=>{$('rawVocabInput').value=ev.target.result;if(!$('newLessonTitle').value)$('newLessonTitle').value=f.name.replace(/\.[^/.]+$/,'');showToast('Đã đọc nội dung từ file của bạn!','📄')};
- r.readAsText(f);
-}
-function processImportedLesson(){
- const raw=$('rawVocabInput').value.trim(),title=$('newLessonTitle').value.trim()||`Bài ${lessons.length+1}: Bài học mới`;
- if(!raw){showToast('Vui lòng nhập hoặc tải file từ vựng trước!','⚠️');return}
- const words=raw.split('\n').filter(l=>l.trim()).map(l=>{const p=l.split('|').map(x=>x.trim());return{word:p[0]||'新词',pinyin:p[1]||'xīncí',pos:'Từ vựng',meaning:p[2]||'Chưa có nghĩa',exampleCn:p[3]||`请用“${p[0]}”造一个句子。`,exampleVi:p[4]||`Hãy đặt một câu với từ "${p[0]}".`,naturalUsage:p[5]||'Ghi chú: Chú ý ngữ cảnh sử dụng trong bài khóa Boya Tiền Trung Cấp.',emoji:p[6]||''}});
- const id=Math.max(...lessons.map(l=>l.id))+1,nl={id,title,level:"Boya Tiền Trung Cấp",words,exercises:[]};
- lessons.push(nl);
- customLessons.push(nl);saveCustom();closeImportModal();selectLesson(id);
- showToast(`Đã thêm "${title}" với ${words.length} từ vựng & bài tập!`,'🎉');
-}
-function generateAutoExercisesForLesson(idx){
- const t=lessons[idx],pool=[];for(let i=0;i<=idx;i++)pool.push(...lessons[i].words);
- const out=[];
- t.words.forEach((w,k)=>{
-  const blank=w.exampleCn.replace(w.word,'______'),d=pool.filter(x=>x.word!==w.word).sort(()=>Math.random()-.5).slice(0,2);
-  if(d.length>=2){
-   const opts=[{text:`${w.word} (${w.pinyin})`,correct:true,feedback:`Chính xác! "${w.word}" nghĩa là "${w.meaning}". ${w.naturalUsage}`},...d.map(x=>({text:`${x.word} (${x.pinyin})`,correct:false,feedback:`Chưa đúng. "${x.word}" nghĩa là "${x.meaning}".`}))].sort(()=>Math.random()-.5);
-   out.push({type:k%2===0?'context':'collocation',question:`Chọn từ phù hợp nhất (trong phạm vi bài đã học) để hoàn thành câu sau:\n"${blank}"\n(Nghĩa: ${w.exampleVi})`,options:opts});
-   out.push({type:'translation',vietnamese:w.exampleVi,hints:[w.word],answers:[w.exampleCn],sampleCn:w.exampleCn,samplePinyin:w.examplePinyin||'',explanation:`Từ trọng tâm: ${w.word} (${w.pinyin}) – ${w.meaning}. ${w.naturalUsage}`});
-  }
- });
- return out;
-}
 function showToast(msg,icon='✅'){
  const t=$('toastBox');$('toastMessage').textContent=msg;$('toastIcon').textContent=icon;
  t.classList.remove('translate-y-20','opacity-0');setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),3200);
 }
 </script>
+<script src="catalog.js"></script>
+<script src="practice.js"></script>
+<script src="speech.js"></script>
+<script src="studio.js"></script>
+<script>window.studioReady=startStudio()</script>
 </body>
 </html>
