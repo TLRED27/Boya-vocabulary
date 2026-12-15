@@ -54,7 +54,7 @@ dialog textarea {
 dialog button {
   margin: 0.25rem;
 }
-#study,
+#studio #study,
 dialog .primary {
   background: #b91c1c;
   color: white;
@@ -164,4 +164,85 @@ main {
     max-height: 92dvh;
     overflow: auto;
   }
+}
+.usage-note {
+  border-top: 1px solid #94a3b866;
+  margin: 10px 0;
+  padding-top: 10px;
+}
+.usage-note p {
+  margin: 0.5rem 0;
+  line-height: 1.55;
+}
+.usage-note em {
+  color: #047857;
+}
+.dark .usage-note em {
+  color: #6ee7b7;
+}
+.pdf-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+}
+.pdf-range input[type="number"] {
+  width: 5rem;
+  border: 1px solid #94a3b8;
+  padding: 0.4rem;
+  border-radius: 0.6rem;
+}
+#pages2 {
+  text-decoration: underline;
+}
+#reviewRows:not(:empty),
+#ocrInfo:not(:empty) {
+  max-height: 32vh;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+}
+#reviewRows p {
+  padding: 0.4rem 0;
+}
+#reviewRows,
+#importHint {
+  overflow-wrap: anywhere;
+}
+#studio #diary {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+#fileControls,
+#editSource {
+  font-size: 0.85rem;
+}
+#fileControls > div {
+  margin-top: 1rem;
+}
+#reviewRows b {
+  display: block;
+  color: #047857;
+}
+.dark #reviewRows b {
+  color: #6ee7b7;
+}
+.dark #studio #diary {
+  background: #064e3b;
+  color: #d1fae5;
+}
+#globalSearchInput::placeholder {
+  font-size: 0.8rem;
+}
+#importModal > div > .border-b {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+#importModal > div > .border-b button {
+  flex-shrink: 0;
 }

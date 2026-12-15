@@ -51,6 +51,8 @@ class Studio(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
+        for path in Path(self.tmp.name).glob("test.sqlite*"):
+            path.unlink()
         self.errors = []
         self.t = self.page()
 
@@ -298,3 +300,150 @@ class Studio(unittest.TestCase):
         t.click('[onclick="processImportedLesson()"]')
         self.assertEqual(t.evaluate("current().words[0].meaning"), "học")
         self.assertEqual(t.evaluate("document.body.scrollWidth"), 390)
+
+    def test_diary_mobile(self):
+        t = self.t
+        t.set_viewport_size({"width": 430, "height": 932})
+        self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
+        self.assertTrue(
+            t.evaluate("current().words.every(w=>w.examplePinyin && w.uses.length>=2)")
+        )
+        self.assertNotEqual(
+            t.locator("#study").evaluate("el=>getComputedStyle(el).backgroundColor"),
+            "rgb(255, 255, 255)",
+        )
+        t.click("#diary")
+        self.assertFalse(t.is_visible("#editSource"))
+        self.assertIn("30 mục", t.inner_text("#reviewRows"))
+        t.click('[onclick="processImportedLesson()"]')
+        expected = "头 入学 手续 痛苦 预习 锻炼 收获 首先 准确 明白 题 尤其 填 阅读 老（是） 不少 同时 熟悉 环境 适应 想象 网 交通 逛 例如 砍价 国际 必要 交流 ……通".split()
+        self.assertEqual(t.evaluate("current().words.map(w=>w.word)"), expected)
+        self.assertEqual(t.locator(".usage-note").count(), 60)
+        t.locator("summary").first.click()
+        self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
+        self.assertEqual(
+            t.evaluate(
+                "lessons.flatMap(l=>l.words).flatMap(w=>w.uses).flatMap(u=>u.examples).length"
+            ),
+            224,
+        )
+        self.assertTrue(
+            t.evaluate("current().words.every(w=>w.exampleCn.includes(stripW(w.word)))")
+        )
+        t.click("#tabPracticeBtn")
+        for i in range(4):
+            t.locator("#exTypeBar button").nth(i).click()
+            self.assertTrue(t.evaluate("cur()[0].length>0"))
+        self.assertEqual(t.evaluate("cur()[0].length"), 30)
+        t.fill("#translationInput", t.evaluate("cur()[1].sampleCn"))
+        t.click('[onclick="checkTranslationAnswer()"]')
+        self.assertIn("Chính xác", t.inner_text("#translationFeedback"))
+        self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
+        t.reload()
+        t.click("#diary")
+        self.assertEqual(t.evaluate("current().exercises.length"), 30)
+        self.assertEqual(t.evaluate("record(current().words[0]).ok"), 1)
+        t.click("#cloud")
+        t.click("#push")
+        t.wait_for_selector("text=Đã lưu phiên bản")
+        second = self.page()
+        second.click("#cloud")
+        second.click("#pull")
+        second.wait_for_function("lessons.length===2")
+        self.assertEqual(second.evaluate("lessons[1].words[29].uses.length"), 2)
+        self.assertEqual(second.evaluate("lessons[1].exercises.length"), 30)
+
+    def test_rich_import(self):
+        t = self.t
+        t.evaluate("openImportModal()")
+        obj = json.loads(Path("example.json").read_text())
+        for field in ["pinyin", "cn", "vi"]:
+            bad = json.loads(json.dumps(obj))
+            del bad["words"][0]["uses"][0]["examples"][1][field]
+            t.fill("#rawVocabInput", json.dumps(bad))
+            t.click('[onclick="processImportedLesson()"]')
+            self.assertEqual(t.evaluate("lessons.length"), 1)
+        t.set_input_files(
+            "#importModal input[type=file]", str(Path("example.json").resolve())
+        )
+        t.wait_for_function(
+            "document.querySelector('#newLessonTitle').value.includes('Ghi chép')"
+        )
+        t.click("#previewRows")
+        self.assertIn("日记", t.inner_text("#reviewRows"))
+        t.click('[onclick="processImportedLesson()"]')
+        self.assertEqual(t.evaluate("current().words[0].uses"), obj["words"][0]["uses"])
+        t.click("#tabPracticeBtn")
+        for i in [0, 1]:
+            t.locator("#exTypeBar button").nth(i).click()
+            t.click("#optBtn_0")
+            self.assertIn("Chính xác", t.inner_text("#feedbackBox"))
+        t.locator("#exTypeBar button").nth(2).click()
+        for word in ["我", "写", "日记"]:
+            t.get_by_role("button", name=word, exact=True).click()
+        t.click('[onclick="checkSentenceOrder()"]')
+        self.assertIn("Wǒ xiě rìjì", t.inner_text("#sentenceFeedback"))
+        with t.expect_download() as dl:
+            t.click("#backup")
+        t.click("#manage")
+        t.click("#delete")
+        t.set_input_files("#restore", dl.value.path())
+        t.wait_for_function("lessons.length===2")
+        self.assertEqual(
+            t.evaluate("lessons[1].exercises[0].samplePinyin"),
+            obj["exercises"][0]["samplePinyin"],
+        )
+
+    @unittest.skipUnless(os.getenv("BOYA_PDF"), "Provide BOYA_PDF for the real scan")
+    def test_real_scan(self):
+        t = self.t
+        t.evaluate("openImportModal()")
+        t.click("#pages2")
+        t.set_input_files("#importModal input[type=file]", os.environ["BOYA_PDF"])
+        t.wait_for_function(
+            "document.querySelector('#ocrInfo').textContent.includes('27–29')",
+            timeout=160000,
+        )
+        raw = t.input_value("#rawVocabInput")
+        for term in ["入学", "首先", "交流"]:
+            self.assertIn(term, raw)
+        t.fill("#rawVocabInput", "入学|rù xué|nhập học")
+        t.click("#previewRows")
+        self.assertIn("1 mục", t.inner_text("#reviewRows"))
+        self.assertEqual(t.evaluate("lessons.length"), 1)
+
+    def test_range_and_permissions(self):
+        with pymupdf.open() as doc:
+            for _ in range(22):
+                doc.new_page()
+            data = doc.tobytes()
+        for span in [
+            "start=0&end=2",
+            "start=1&end=21",
+            "start=2&end=1",
+            "start=23&end=23",
+        ]:
+            r = self.t.request.post(
+                self.base + "/api/extract?" + span,
+                data=data,
+                headers={"Authorization": "Bearer " + self.token, "X-Studio": "2"},
+            )
+            self.assertEqual(r.status, 422)
+        for path in ["setup.bat", "start.bat", ".env", ".git/config", "test.sqlite"]:
+            self.assertEqual(self.t.request.get(self.base + "/" + path).status, 404)
+
+    def test_prior_v2(self):
+        t = self.t
+        t.evaluate("""()=>{
+          const old=structuredClone(state)
+          for(const w of old.lessons[0].words)delete w.uses
+          old.lessons[0].words[3].examplePinyin=""
+          old.lessons[0].words[1].meaning="Ghi chú riêng"
+          old.records["商场"]={level:1,ok:1,wrong:0,due:2000000000000}
+          localStorage.setItem(KEY,JSON.stringify(old))
+        }""")
+        t.reload()
+        self.assertEqual(t.evaluate("current().words[1].meaning"), "Ghi chú riêng")
+        self.assertTrue(t.evaluate("current().words[3].examplePinyin"))
+        self.assertEqual(t.evaluate("current().words[3].uses.length"), 2)
+        self.assertEqual(t.evaluate("state.records['商场'].ok"), 1)

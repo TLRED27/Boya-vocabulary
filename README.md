@@ -1,10 +1,12 @@
 # Boya Vocab Studio 2.0 • Bản phát triển
 
+**[Bắt đầu trên Windows 10 và iPhone](WINDOWS.md)** · **[Dùng thử, kiểm tra OCR và nhập JSON từ ChatGPT](TRY.md)** · **[JSON mẫu](example.json)**
+
 Trang tĩnh cho người học tiếng Trung. Có thể học và sao lưu mà không đăng ký dịch vụ. [Kế hoạch và tiêu chí nghiệm thu](PLAN.md) ghi rõ phạm vi đã thử.
 
 ## Chạy miễn phí
 
-Trong thư mục dự án, chạy `python3 -m http.server 8000 --bind 127.0.0.1` và mở `http://127.0.0.1:8000/` trên cùng máy. Chỉ dùng máy chủ tĩnh này để phát triển cục bộ. Khi xuất bản trang tĩnh, phục vụ đúng 5 tệp cùng thư mục gồm `index.html`, `studio.js`, `enrichment.js`, `studio.css`, `tailwind.css`. CSS đã biên dịch sẵn. Khi đổi lớp Tailwind, chạy `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
+Trong thư mục dự án, chạy `python3 -m http.server 8000 --bind 127.0.0.1` và mở `http://127.0.0.1:8000/` trên cùng máy. Chỉ dùng máy chủ tĩnh này để phát triển cục bộ. Khi xuất bản trang tĩnh, phục vụ đúng 7 tệp cùng thư mục gồm `index.html`, `studio.js`, `enrichment.js`, `library.js`, `example.json`, `studio.css`, `tailwind.css`. CSS đã biên dịch sẵn. Khi đổi lớp Tailwind, chạy `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
 
 **Giữ dữ liệu cũ.** Dùng cùng trình duyệt, giao thức, tên miền và cổng với trang cũ. Khi chưa có bản v2, ứng dụng đọc bài gốc và `boya_custom_lessons_v1`. Khóa cũ không bị ghi. Nhấn **Sao lưu** để tải JSON trước khi chỉnh sửa, chuyển máy, đổi địa chỉ hay xóa bộ nhớ trình duyệt. V2 ghi vào `boya_studio_v2`. Nếu trình duyệt chặn ghi hoặc dữ liệu hỏng, giữ nguyên bộ nhớ và xuất bản gốc từ trình duyệt trước khi xử lý. Bản 2.0 không đọc được bộ nhớ ở địa chỉ khác.
 
@@ -48,7 +50,7 @@ python server.py
 
 Dùng mã ngẫu nhiên ít nhất 32 ký tự ASCII, lưu trong trình quản lý mật khẩu. Truy cập `http://127.0.0.1:8080/`. Nhập mã Studio khi trình duyệt yêu cầu. Hộp nhập mã có thể hiển thị ký tự, tránh chia sẻ màn hình. Không nhập khóa OpenAI ở đây. Thiếu mã, máy chủ trả 503 cho API. Mọi người biết mã đều có quyền đọc và ghi cùng một thư viện và sử dụng ngân sách AI nếu đã bật. Chỉ dùng cá nhân với tài liệu tin cậy.
 
-**Tài liệu.** Tối đa 12 MB, PDF tối đa 20 trang. Trang PDF không có văn bản sẽ qua OCR như PNG, JPEG, WebP. Nếu trang scan có lớp chữ rời như số trang, hãy xuất trang thành PNG. DOCX đọc đoạn và bảng. DOC cũ cần antiword, nên chuyển sang DOCX nếu lỗi. Không xử lý ảnh nhúng trong Word. OCR cần `chi_sim` và `vie` trong danh sách ngôn ngữ. Với dòng Hán và nghĩa, máy chủ gợi ý Pinyin bằng pypinyin. Duyệt từng dòng, đặc biệt từ đa âm, bổ sung nghĩa thiếu và loại tiêu đề trước khi lưu. Không có dịch tự động miễn phí tích hợp.
+**Tài liệu.** Tối đa 128 MB cho tài liệu gửi tới bộ trích xuất. Chọn tối đa 20 trang mỗi lượt. Toàn bộ tệp được gửi cho máy chủ cá nhân, chỉ các trang đã chọn được trích xuất. Trang có dưới 40 ký tự sẽ được thử OCR. Chọn Ép OCR để ưu tiên nhận dạng từ hình ảnh, kể cả khi có lớp chữ. DOCX đọc đoạn và bảng. DOC cũ cần antiword, nên chuyển sang DOCX nếu lỗi. Không xử lý ảnh nhúng trong Word. OCR cần `chi_sim` và `vie` trong danh sách ngôn ngữ. Với dòng Hán và nghĩa, máy chủ gợi ý Pinyin bằng pypinyin. Duyệt từng dòng, đặc biệt từ đa âm, bổ sung nghĩa thiếu và loại tiêu đề trước khi lưu. Không có dịch tự động miễn phí tích hợp.
 
 **Đồng bộ iPhone và máy tính.** Chạy máy chủ ở máy luôn bật, lưu SQLite trên ổ bền vững ngoài thư mục web. Cài Tailscale trên máy chủ và iPhone, đăng nhập cùng mạng riêng, bật HTTPS trong phần DNS của Tailscale, rồi chạy `tailscale serve --bg http://127.0.0.1:8080` trên máy chủ. Dùng địa chỉ HTTPS do `tailscale serve status` hiển thị trên cả hai thiết bị. Chỉ cho thiết bị của mình truy cập. Không bật Funnel. Nếu chuyển địa chỉ, dùng JSON đã sao lưu để khôi phục lần đầu.
 

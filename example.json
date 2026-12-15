@@ -1,0 +1,116 @@
+{
+  "format": "boya-2",
+  "title": "Tự học • Ghi chép",
+  "words": [
+    {
+      "word": "日记",
+      "pinyin": "rìjì",
+      "meaning": "nhật ký",
+      "pos": "Danh từ",
+      "core": "Bản ghi những điều xảy ra và cảm nghĩ trong ngày.",
+      "compare": "笔记 • bǐjì • ghi chép nói chung, thường trong học tập.",
+      "errors": "Đếm từng bài nhật ký theo đơn vị bài viết.",
+      "uses": [
+        {
+          "phrase": {
+            "cn": "写日记",
+            "pinyin": "xiě rìjì",
+            "vi": "viết nhật ký"
+          },
+          "context": "Kể về thói quen ghi lại những việc trong ngày.",
+          "examples": [
+            {
+              "cn": "我每天写日记。",
+              "pinyin": "Wǒ měitiān xiě rìjì.",
+              "vi": "Tôi viết nhật ký mỗi ngày."
+            },
+            {
+              "cn": "她喜欢用中文写日记。",
+              "pinyin": "Tā xǐhuan yòng Zhōngwén xiě rìjì.",
+              "vi": "Cô ấy thích viết nhật ký bằng tiếng Trung."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "type": "translation",
+      "focus": "日记",
+      "vietnamese": "Tối nay tôi muốn viết nhật ký.",
+      "sampleCn": "今晚我想写日记。",
+      "samplePinyin": "Jīnwǎn wǒ xiǎng xiě rìjì.",
+      "explanation": "Đưa thời gian lên đầu câu và đặt động từ chỉ ý muốn trước hành động viết."
+    },
+    {
+      "type": "context",
+      "focus": "日记",
+      "question": "Từ nào chỉ nhật ký?",
+      "options": [
+        {
+          "cn": "日记",
+          "pinyin": "rìjì",
+          "vi": "nhật ký",
+          "correct": true,
+          "feedback": "Đúng, đây là ghi chép theo ngày."
+        },
+        {
+          "cn": "笔记",
+          "pinyin": "bǐjì",
+          "vi": "ghi chép",
+          "correct": false,
+          "feedback": "Đây là ghi chép nói chung."
+        }
+      ],
+      "explanation": "Dấu hiệu phân biệt là nội dung cá nhân được ghi theo ngày."
+    },
+    {
+      "type": "collocation",
+      "focus": "日记",
+      "question": "Chọn động từ trong cụm viết nhật ký.",
+      "options": [
+        {
+          "cn": "写",
+          "pinyin": "xiě",
+          "vi": "viết",
+          "correct": true,
+          "feedback": "Đúng động từ chỉ hành động viết."
+        },
+        {
+          "cn": "读",
+          "pinyin": "dú",
+          "vi": "đọc",
+          "correct": false,
+          "feedback": "Đây là hành động đọc."
+        }
+      ],
+      "explanation": "写日记 · xiě rìjì · viết nhật ký."
+    },
+    {
+      "type": "sentence",
+      "focus": "日记",
+      "vietnamese": "Tôi viết nhật ký.",
+      "sampleCn": "我写日记。",
+      "samplePinyin": "Wǒ xiě rìjì.",
+      "parts": [
+        {
+          "cn": "我",
+          "pinyin": "wǒ",
+          "vi": "tôi"
+        },
+        {
+          "cn": "写",
+          "pinyin": "xiě",
+          "vi": "viết"
+        },
+        {
+          "cn": "日记",
+          "pinyin": "rìjì",
+          "vi": "nhật ký"
+        }
+      ],
+      "explanation": "Theo thứ tự chủ ngữ, động từ rồi tân ngữ."
+    }
+  ]
+}

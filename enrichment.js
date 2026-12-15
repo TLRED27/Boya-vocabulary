@@ -186,3 +186,39 @@ const usageGlossary = {
   设计: "设计服装 • shèjì fúzhuāng • thiết kế trang phục\n设计房屋 • shèjì fángwū • thiết kế nhà ở\n设计广告 • shèjì guǎnggào • thiết kế quảng cáo",
   瘦: "他很瘦。• Tā hěn shòu. • Anh ấy rất gầy.",
 };
+
+// Phiên âm các câu gốc còn thiếu ở bản v1.
+const originalReadings = {
+  素菜: "Tā diǎn le liǎng ge sùcài hé yí ge tāng.",
+  做法: "Zhè dào cài de zuòfǎ hěn jiǎndān, nǐ hěn kuài jiù néng xuéhuì.",
+  茄子: "Wǒ yìlián chī le yí ge xīngqī qiézi, xiànzài yìdiǎnr yě bù xiǎng chī le.",
+  一连: "Yìlián hǎo jǐ ge xīngqī, tā dōu méiyǒu gēn jiālǐrén liánxì.",
+  空儿: "Yǒu kòngr gěi wǒ xiě E-mail ba! Míngtiān xiàwǔ liǎng diǎn yǐhòu wǒ yǒu kòngr.",
+  恢复: "Nǐ bàba shēntǐ huīfù de yuè lái yuè hǎo, shuìjiào hěn hǎo, chī de yě tǐng duō.",
+  血压: "Wǒ de xuèyā xiànzài méi nàme gāo le, búguò wǒ háishi měitiān chī yào.",
+  结婚: "Nǐ dàgē dǎsuàn míngnián hé Lìli jié hūn.",
+  老板: "Tā hé yuánlái de lǎobǎn chǎo jià le, yì shēngqì jiù líkāi le nà jiā gōngsī.",
+  吵架: "Tāmen liǎ cónglái méiyǒu hé lǎobǎn chǎo guo jià.",
+  生气: "Gēge hěn shēng lǎobǎn de qì, suǒyǐ líkāi le gōngsī.",
+  公司: "Tā zài yì jiā hézī gōngsī zhǎodào le yí fèn gōngzuò.",
+  份: "Tā zhǔnbèi zài guónèi zhǎo yí fèn xūyào yòng Hànyǔ de gōngzuò.",
+  担心: "Wǒ yǒudiǎnr wèi tā dānxīn, wǒmen wèi tā dān le bàntiān xīn.",
+  电脑: "Qián yí duàn shíjiān wǒ de diànnǎo huài le, suǒyǐ dào xiànzài cái huífù.",
+  回复: "Péngyou gěi nǐ fā le E-mail, nǐ duō cháng shíjiān yǐhòu huífù tāmen?",
+  发: "Wǒ zuótiān gěi bàba māma fā le yìxiē wǒ gāng pāi de zhàopiàn.",
+  肯定: "Zhīdào wǒmen zài Zhōngguó jiàndào shéi le ma? Nǐ kěndìng cāi bu dào, shì Máomao.",
+  猜: "Nǐ cāi duì le! Zhè cì wǒ zhēn de cāi cuò le.",
+  记得: "Hái jìde ma? Wǒmen yìqǐ shàng Hànyǔ kè de shíhou, Máomao lǎo shuìjiào.",
+  毕业: "Dàxué bìyè hòu, tā qù le Zhōngguó xuéxí Hànyǔ.",
+  设计: "Tā zài yì jiā guǎnggào shèjì gōngsī gōngzuò.",
+};
+const corrections = {
+  结婚: "✗ 我结婚丽丽。 · Wǒ jiéhūn Lìli. · Ý muốn nói tôi kết hôn với Lệ Lệ.\n✓ 我和丽丽结婚。 · Wǒ hé Lìli jié hūn. · Tôi kết hôn với Lệ Lệ.",
+  生气: "✗ 我生气老板。 · Wǒ shēngqì lǎobǎn. · Ý muốn nói tôi giận sếp.\n✓ 我生老板的气。 · Wǒ shēng lǎobǎn de qì. · Tôi giận sếp.",
+  毕业: "✗ 我毕业大学。 · Wǒ bìyè dàxué. · Ý muốn nói tôi đã tốt nghiệp đại học.\n✓ 我大学毕业了。 · Wǒ dàxué bìyè le. · Tôi đã tốt nghiệp đại học.",
+};
+const answerNotes = {
+  生气: "离合词 · líhécí · từ ly hợp\n我哥哥很生老板的气。 · Wǒ gēge hěn shēng lǎobǎn de qì. · Anh tôi rất giận sếp.\n✗ 我哥哥很生气老板。 · Wǒ gēge hěn shēngqì lǎobǎn. · Muốn nói anh tôi rất giận sếp nhưng đặt người sau động từ.\n我哥哥老板很生气。 · Wǒ gēge lǎobǎn hěn shēngqì. · Có thể hiểu là sếp của anh tôi rất giận.",
+  结婚: "你大哥打算什么时候和丽丽结婚？ · Nǐ dàgē dǎsuàn shénme shíhou hé Lìli jié hūn? · Anh cả bạn định khi nào cưới Lệ Lệ?\n明年春节以后，他们现在已经开始准备了。 · Míngnián Chūnjié yǐhòu, tāmen xiànzài yǐjīng kāishǐ zhǔnbèi le. · Sau Tết năm sau, giờ họ đã bắt đầu chuẩn bị.",
+  不仅: "中国菜里不仅有很多种素菜，而且做法也特别多。 · Zhōngguó cài lǐ bùjǐn yǒu hěn duō zhǒng sùcài, érqiě zuòfǎ yě tèbié duō. · Ẩm thực Trung Quốc không chỉ có nhiều món chay mà cách chế biến cũng rất phong phú.",
+};

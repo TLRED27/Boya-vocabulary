@@ -32,6 +32,8 @@ def asset(name: str = "index.html"):
         "index.html",
         "studio.js",
         "enrichment.js",
+        "library.js",
+        "example.json",
         "studio.css",
         "tailwind.css",
     ):
@@ -56,20 +58,28 @@ def ocr(image):
     return output.stdout.decode()
 
 
-def extract(raw):
+def extract(raw, start=1, end=None, scan=False):
     if raw.startswith(b"%PDF"):
         with pymupdf.open(stream=raw, filetype="pdf") as doc:
-            if len(doc) > 20:
+            end = len(doc) if end is None else end
+            if not 1 <= start <= end <= len(doc) or end - start >= 20:
                 raise ValueError("PDF tối đa 20 trang")
-            for page in doc:
+            for number in range(start - 1, end):
+                page = doc[number]
                 text = page.get_text()
-                if not text.strip():
+                if scan or len(text.strip()) < 40:
                     scale = min(
                         1 if page.rect.height < 300 else 3,
                         2700 / max(page.rect.width, page.rect.height),
                     )
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale))
-                    text = ocr(Image.open(io.BytesIO(pix.tobytes("png"))))
+                    recognized = ocr(Image.open(io.BytesIO(pix.tobytes("png"))))
+                    if (
+                        scan
+                        or not text.strip()
+                        or len(recognized.strip()) > len(text.strip())
+                    ):
+                        text = recognized
                 yield text
     elif raw.startswith(b"PK"):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -89,9 +99,9 @@ def extract(raw):
         yield ocr(Image.open(io.BytesIO(raw), formats=["PNG", "JPEG", "WEBP"]))
 
 
-def draft(raw):
+def draft(raw, start=1, end=None, scan=False):
     result = []
-    for line in "\n".join(extract(raw)).splitlines():
+    for line in "\n".join(extract(raw, start, end, scan)).splitlines():
         line = re.sub(r"(?<=[一-鿿])\s+(?=[一-鿿])", "", line.strip())
         line = re.sub(r"^\d+[.、)\s]+", "", line).replace("｜", "|")
         if not line:
@@ -179,7 +189,13 @@ def ai(body):
 
 
 @app.post("/api/{action}")
-async def api(action: str, request: Request):
+async def api(
+    action: str,
+    request: Request,
+    start: int = 1,
+    end: int | None = None,
+    scan: bool = False,
+):
     if not TOKEN:
         return JSONResponse({"error": "Cần cấu hình STUDIO_TOKEN trên máy chủ."}, 503)
     if request.headers.get("x-studio") != "2" or not hmac.compare_digest(
@@ -189,11 +205,13 @@ async def api(action: str, request: Request):
     raw = bytearray()
     async for part in request.stream():
         raw.extend(part)
-        if len(raw) > 12 * 1024 * 1024:
-            return JSONResponse({"error": "Giới hạn 12 MB."}, 413)
+        if len(raw) > (128 if action == "extract" else 12) * 1024 * 1024:
+            return JSONResponse(
+                {"error": "Giới hạn tài liệu 128 MB, dữ liệu khác 12 MB."}, 413
+            )
     try:
         if action == "extract":
-            result = await run_in_threadpool(draft, bytes(raw))
+            result = await run_in_threadpool(draft, bytes(raw), start, end, scan)
         elif action in ("read", "write"):
             result = await run_in_threadpool(sync, action, json.loads(raw))
         elif action == "ai":
@@ -217,4 +235,17 @@ async def api(action: str, request: Request):
 if __name__ == "__main__":
     import uvicorn
 
+    if os.name == "nt" and not TOKEN:
+        from getpass import getpass
+
+        TOKEN = getpass("Private Studio password (32+ ASCII characters): ")
+        if (
+            not TOKEN.isascii()
+            or len(TOKEN) < 32
+            or not TOKEN.isprintable()
+            or TOKEN.strip() != TOKEN
+        ):
+            raise SystemExit(
+                "Choose at least 32 printable ASCII characters without surrounding spaces."
+            )
     uvicorn.run(app, host="127.0.0.1", port=8080)
