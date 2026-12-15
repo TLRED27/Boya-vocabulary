@@ -1,0 +1,167 @@
+#studio,
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.25rem;
+}
+#studio button,
+#studio label,
+dialog button,
+dialog select,
+dialog input:not([type="checkbox"]),
+dialog textarea {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+dialog {
+  margin: auto;
+  width: min(94vw, 42rem);
+  max-height: 88dvh;
+  padding: 1.4rem;
+  border-radius: 1.4rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #0f172a88;
+}
+dialog h2 {
+  font-weight: 750;
+  font-size: 1.2rem;
+  margin: 0 2rem 1rem 0;
+}
+dialog p,
+dialog label {
+  display: block;
+  margin: 0.65rem 0;
+  white-space: pre-line;
+  font-size: 0.9rem;
+}
+dialog input:not([type="checkbox"]),
+dialog textarea {
+  display: block;
+  width: 100%;
+  cursor: text;
+  font-size: 16px;
+  font-weight: 400;
+}
+dialog button {
+  margin: 0.25rem;
+}
+#study,
+dialog .primary {
+  background: #b91c1c;
+  color: white;
+  border-color: #b91c1c;
+}
+#studio button:hover,
+dialog button:hover {
+  border-color: #ef4444;
+}
+#content article {
+  background: #f8fafc;
+  padding: 1rem;
+  border-radius: 1rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+#content article strong {
+  font-size: 2rem;
+}
+#content output {
+  display: block;
+  color: #be123c;
+  white-space: pre-wrap;
+}
+details {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  white-space: pre-line;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.dark {
+  color-scheme: dark;
+}
+.dark body,
+.dark body:before,
+.dark dialog,
+.dark #studio button:not(#study),
+.dark #studio label,
+.dark dialog button:not(.primary),
+.dark dialog input,
+.dark dialog select,
+.dark textarea,
+.dark #content article,
+.dark
+  :is(
+    .bg-white,
+    .bg-slate-50,
+    .bg-slate-100,
+    .bg-slate-200,
+    .bg-brand-50,
+    .bg-jade-50,
+    .bg-amber-50,
+    .bg-red-50,
+    .bg-green-50,
+    .bg-blue-50
+  ) {
+  background: #192436;
+  color: #e2e8f0;
+  border-color: #435268;
+}
+.dark body,
+.dark #content article,
+.dark .bg-slate-100 {
+  background: #0d1523;
+}
+.dark [class*="text-slate-"],
+.dark [class*="text-amber-"],
+.dark [class*="text-jade-"] {
+  color: #d1dbea;
+}
+.dark [class*="text-brand-"],
+.dark output {
+  color: #fda4af;
+}
+.dark [class*="border-slate-"] {
+  border-color: #405069;
+}
+#vocabListContainer,
+main {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  input,
+  textarea,
+  #globalSearchInput,
+  #rawVocabInput {
+    font-size: 16px;
+  }
+  #vocabListContainer .items-start,
+  .self-start,
+  #importModal .justify-between {
+    flex-wrap: wrap;
+  }
+  #studio {
+    gap: 0.35rem;
+  }
+  #studio button,
+  #studio label {
+    font-size: 0.78rem;
+    padding: 0.65rem;
+  }
+  #importModal > div {
+    max-height: 92dvh;
+    overflow: auto;
+  }
+}
