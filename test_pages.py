@@ -629,3 +629,76 @@ class Pages(unittest.TestCase):
         self.assertEqual(
             t.evaluate("lessons.find(l=>l.key==='boya-02').words.length"), 30
         )
+
+    def test_duplicate_diary(self):
+        t = self.t
+        original = t.evaluate("lessons.map(l=>[l.title,l.words,l.exercises])")
+        t.evaluate("""()=>{
+          const words=lessons[1].words.map((w,i)=>({
+            id:'local-old-'+i,word:w.word,pinyin:w.pinyin,meaning:w.meaning,
+            naturalUsage:'Ghi chú riêng',emoji:'📔'
+          })).reverse();
+          words[0].word='…通';
+          words[15].word='老(是)';
+          localStorage.setItem(KEY,JSON.stringify({version:2,lessons:[
+            {id:1,key:'boya-01',edited:false},
+            {id:2,title:'Bài 2 - 一篇日记',words,exercises:[]},
+            {id:3,key:'boya-02',edited:false}
+          ],records:{
+            'local-old-0':{ok:5,wrong:1,due:2000,level:2},
+            'boya-02-w001':{ok:1,wrong:2,due:3000,level:1},
+            'local-old-14':{ok:2,wrong:0,due:4000,level:3},
+            'boya-01-w001':{ok:4,wrong:0,due:5000,level:4}
+          }}))
+        }""")
+        for width in (1440, 430):
+            t.set_viewport_size(dict(width=width, height=932))
+            t.reload()
+            t.evaluate("studioReady")
+            self.assertFalse(t.evaluate("locked"))
+            self.assertEqual(
+                t.locator("#lessonTabsContainer button").all_text_contents(),
+                [l[0] for l in original],
+            )
+            self.assertEqual(
+                t.evaluate("lessons.map(l=>[l.title,l.words,l.exercises])"), original
+            )
+            self.assertEqual(
+                t.evaluate("state.records['boya-02-w001']"),
+                dict(ok=6, wrong=3, due=3000, level=1),
+            )
+            self.assertEqual(t.evaluate("state.records['boya-02-w015'].due"), 4000)
+            self.assertEqual(t.evaluate("state.records['boya-01-w001'].ok"), 4)
+            self.assertEqual(t.evaluate("state.diaryArchive.length"), 1)
+            t.evaluate("save(state)")
+        with t.expect_download() as dl:
+            t.click("#backup")
+        snapshot = json.loads(dl.value.path().read_text())
+        self.assertEqual(
+            snapshot["diaryArchive"][0]["lesson"]["words"][0]["naturalUsage"],
+            "Ghi chú riêng",
+        )
+        t.set_input_files("#restore", dl.value.path())
+        t.wait_for_function("localStorage.getItem(KEY+'_previous')!==null")
+        self.assertEqual(t.evaluate("state.records['boya-02-w001'].ok"), 6)
+        self.assertEqual(t.evaluate("lessons.length"), 2)
+
+    def test_v1_diary_content_guard(self):
+        t = self.t
+        t.evaluate("""()=>{
+          const words=lessons[1].words.map(({word,pinyin,meaning})=>({word,pinyin,meaning}));
+          const old={id:2,title:'Bài 2 – 一篇日记',words,exercises:[]};
+          const other={...old,id:4,words:lessons[0].words.map(({word,pinyin,meaning})=>({word,pinyin,meaning})).concat(words.slice(0,4))};
+          localStorage.setItem(CUSTOM_KEY,JSON.stringify([old,other]));
+        }""")
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertFalse(t.evaluate("locked"))
+        self.assertEqual(t.evaluate("state.diaryArchive[0].lesson.id"), 2)
+        self.assertTrue(
+            t.evaluate("lessons.some(l=>l.id===4 && l.words[0].word==='商场')")
+        )
+        self.assertEqual(t.evaluate("lessons.filter(l=>l.key==='boya-02').length"), 1)
+        self.assertEqual(
+            t.evaluate("JSON.parse(localStorage.getItem(CUSTOM_KEY)).length"), 2
+        )
