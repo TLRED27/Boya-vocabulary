@@ -67,3 +67,20 @@ Dùng mẫu `templates/lesson-template.json`. Ví dụ với câu “Tối nay t
 ```
 
 Mỗi gợi ý cần đủ chữ Hán, Pinyin có dấu và nghĩa theo câu. Tránh tiết lộ cả đáp án. Với boya-3 cũ thiếu gợi ý, trang tìm từ qua `related`, đối chiếu với câu mẫu và dùng dữ liệu của bài. Nếu đề yêu cầu dịch đúng một từ, trang che chữ trong cụm minh họa. Nếu thiếu dữ liệu phù hợp, hãy bổ sung gợi ý theo mẫu rồi nhập lại. Ba lựa chọn ẩn được nhớ riêng trên từng trình duyệt. Khi ẩn toàn bộ, hai lựa chọn còn lại vẫn được giữ.
+
+## Dạng 5 · Hội thoại tương tác
+
+Cập nhật bốn tệp trong ChatGPT Project gồm `CHATGPT_PROMPT.md`, `IMPORT_GUIDE.md`, `lesson.schema.json` và `lesson-template.json`. Thay bản cũ để tránh hướng dẫn mâu thuẫn. Thêm câu sau vào hướng dẫn cố định của Project.
+
+> Khi tôi yêu cầu tạo bài Boya, luôn thực hiện toàn bộ CHATGPT_PROMPT.md với số bài tôi yêu cầu. Xuất boya-3 theo lesson.schema.json và lesson-template.json, gồm cả dialogues với tối thiểu một hội thoại nguyên tác, đúng 20 cặp Ryan và Lucia. Báo cáo riêng mức bao phủ từ vựng trong lời Lucia.
+
+Dữ liệu hội thoại nằm trong chính JSON bài học. Mỗi phần tử của `dialogues` có ID, tên, bối cảnh và danh sách `turns`. Mỗi phần tử của `turns` chứa lời Ryan và phần Lucia. Xem mẫu 20 cặp trong bài về cuốn nhật ký thất lạc. Có thể thêm hội thoại thứ hai với ID mới. Giữ nguyên ID khi chỉnh câu chữ. Nếu thay nội dung hoặc thứ tự vai bằng một câu chuyện khác, cấp ID mới để tách tiến độ.
+
+Bài boya-3 cũ vẫn hợp lệ khi thiếu `dialogues`. Website sẽ thông báo chưa có nội dung Dạng 5. Trường `speaking` của Preview cũ được bảo lưu khi đọc bài, không chuyển thành hội thoại. Khi cập nhật bài đã nhập, gửi đủ dữ liệu và giữ các ID từ. Sao lưu trước khi thay bài.
+
+1. Chọn bài, mở Ôn tập, chọn Dạng 5. Chọn Dễ, Trung bình hoặc Khó rồi tùy chỉnh riêng hỗ trợ Ryan và Lucia. Chọn tốc độ trước khi nghe.
+2. Nhấn loa cạnh Ryan. Sau khi nghe xong, xem yêu cầu tiếng Việt, nhấn micro và nói tiếng Trung. Nếu không phát được, thử lại hoặc đọc và xác nhận. Nhấn nút dừng nếu cần.
+3. Xem kết quả, nói lại, nghe mẫu hoặc tiếp tục. Chọn bỏ qua khi muốn đi tiếp mà không tính câu vừa trả lời. Mỗi lượt giữ kết quả lần trả lời có nội dung gần nhất. Xem hoặc nghe mẫu trước lần trả lời đầu được ghi nhận riêng.
+4. Cuối hội thoại, lọc các lượt cần ôn để xem lại theo cặp. Chọn luyện lại toàn bộ để bắt đầu lại hội thoại này. Tỷ lệ chấp nhận là số lượt nói khớp hoàn toàn chia cho số lượt có kết quả bằng giọng nói. Không tính văn bản, lỗi kỹ thuật hay lượt bỏ qua vào mẫu số. Điểm gần khớp chỉ so văn bản với câu gần nhất, không xác nhận nghĩa hoặc chất lượng phát âm.
+
+Trình duyệt lưu lịch sử câu trả lời, tiến độ và cài đặt hội thoại trên thiết bị theo môi trường. Dữ liệu này tách khỏi tệp bài học, sao lưu từ vựng và đồng bộ. Bản ghi âm không được đưa lên GitHub. Web Speech API tùy trình duyệt có thể chuyển âm thanh đến dịch vụ nhận diện của nhà cung cấp. Nếu thiết bị không hỗ trợ, dùng ô trả lời bằng văn bản.

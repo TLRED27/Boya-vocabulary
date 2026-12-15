@@ -32,6 +32,7 @@ class Pages(unittest.TestCase):
             "catalog.js",
             "practice.js",
             "speech.js",
+            "speaking.js",
         ]:
             shutil.copy(f, self.root / f)
         for folder in ["data", "schemas", "templates"]:
@@ -870,3 +871,195 @@ class Pages(unittest.TestCase):
         self.assertTrue(reopened.is_visible(".hintTerm strong"))
         self.assertFalse(reopened.is_visible(".hintTerm [data-part=pinyin]"))
         self.assertTrue(reopened.is_visible(".hintTerm [data-part=vi]"))
+
+    def test_dialogue_data(self):
+        import re
+
+        def norm(s):
+            return re.sub("[^一-鿿]", "", s)
+
+        def lines(value):
+            if isinstance(value, list):
+                for x in value:
+                    yield from lines(x)
+            elif isinstance(value, dict):
+                for x in value.values():
+                    yield from lines(x)
+            elif isinstance(value, str):
+                yield norm(value)
+
+        docs = [
+            json.loads(p.read_text())
+            for p in [
+                *sorted(Path("data").glob("lesson-*.json")),
+                Path("templates/lesson-template.json"),
+            ]
+        ]
+        known = set()
+        for d in docs:
+            known.update(lines([d["words"], d["exercises"]]))
+        validator = jsonschema.Draft202012Validator(
+            json.loads(Path("schemas/lesson.schema.json").read_text())
+        )
+        for d in docs:
+            validator.validate(d)
+            ids = {w["id"] for w in d["words"]}
+            used = set()
+            for chat in d["dialogues"]:
+                self.assertEqual(len(chat["turns"]), 20)
+                for pair in chat["turns"]:
+                    q = pair["lucia"]
+                    used.update(q["related"])
+                    self.assertTrue(set(pair["ryan"]["related"]) <= ids)
+                    for item in [pair["ryan"]["line"], q["answer"], *q["alternatives"]]:
+                        self.assertNotIn(norm(item["cn"]), known)
+                        known.add(norm(item["cn"]))
+                    for h in q["hints"]:
+                        self.assertIn(norm(h["cn"]), norm(q["answer"]["cn"]))
+                        self.assertNotEqual(norm(h["cn"]), norm(q["answer"]["cn"]))
+            self.assertEqual(used, ids)
+
+    def mock_chat_audio(self):
+        # Synthetic browser events only. No acoustic accuracy assertions.
+        self.t.evaluate("""()=>{
+          window.plays=[];
+          Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+            getVoices:()=>[{name:'Yunxi',lang:'zh-CN'}],
+            speak:u=>{window.utter=u;plays.push(u.text)},cancel:()=>{}
+          }});
+          window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+          window.SpeechRecognition=undefined;
+          window.webkitSpeechRecognition=class{
+            start(){window.rec=this;this.onstart()}
+            stop(){this.onend()}
+            abort(){this.aborted=true}
+            say(raw){this.onresult({results:[[{transcript:raw,isFinal:true}]]});this.onend()}
+          };
+          switchMode('practice');setExerciseType('speaking')
+        }""")
+
+    def test_chat_twenty_turns(self):
+        t = self.t
+        self.mock_chat_audio()
+        t.evaluate("localStorage.setItem(KEY+'_speaking_boya-01','old')")
+        for i in (1, 2, 3):
+            t.set_viewport_size(dict(width=1440 if i == 2 else 430, height=932))
+            summary = t.evaluate(
+                """id=>{
+              document.documentElement.classList.toggle("dark",id===1);
+              selectLesson(id);
+              const assert=(condition,msg)=>{if(!condition)throw Error(msg)};
+              const turns=current().dialogues[0].turns;
+              for(const [i,{ryan,lucia:q}] of turns.entries()){
+                const mic=$('chatMic'),play=document.querySelector('[data-play="'+i+'"]');
+                assert(mic.disabled&&$('myTurn').hidden&&!$('chatAnswer').textContent,'locked');
+                assert(document.querySelectorAll('.ryan').length===i+1,'future');
+                $('chatSpeed').value='0.75';$('chatSpeed').dispatchEvent(new Event('change'));
+                play.click();
+                assert(mic.disabled&&utter.text===ryan.line.cn&&utter.rate===.75&&utter.lang==='zh-CN','tts');
+                utter.onend();assert(!mic.disabled&&!$('myTurn').hidden,'unlock');
+                if(i===0){
+                  play.click();assert(mic.disabled,'repeat');utter.onend();
+                  $('seeModel').click();assert(!$('chatAnswer').hidden,'show');
+                }
+                if(i===1){
+                  mic.click();rec.say(q.hints[0].cn);
+                  assert(!$('chatFeedback').innerText.includes('100%'),'partial');
+                }
+                const old=window.rec;
+                mic.click();assert(rec!==old&&rec.lang==='zh-CN'&&play.disabled&&$('playModel').disabled,'exclusive');
+                const raw=(q.alternatives[0]||q.answer).cn;
+                rec.say(raw);
+                assert($('chatFeedback').innerText.includes(raw)&&$('chatFeedback').innerText.includes('100%'),'match');
+                assert(document.body.scrollWidth<=innerWidth,'overflow');
+                const n=plays.length;
+                $('chatNext').click();assert(plays.length===n,'autoplay');
+              }
+              assert(document.querySelectorAll('.past').length===20,'transcript');
+              return $('chatRound').innerText
+            }""",
+                i,
+            )
+            for text in [
+                "20/20 lượt nói",
+                "Đúng ngay lần đầu 18",
+                "Đúng sau khi thử lại 1",
+                "Xem trước khi trả lời 1",
+            ]:
+                self.assertIn(text, summary)
+            t.check("#weakOnly")
+            self.assertEqual(t.locator(".past:visible").count(), 2)
+            t.click("#repeatChat")
+            self.assertTrue(t.is_disabled("#chatMic"))
+        self.assertEqual(
+            t.evaluate("localStorage.getItem(KEY+'_speaking_boya-01')"), "old"
+        )
+
+    def test_chat_failure_resume(self):
+        t = self.t
+        self.mock_chat_audio()
+        t.select_option("#chatMode", "Khó")
+        t.click("[data-play]")
+        t.evaluate("utter.onerror({error:'interrupted'})")
+        self.assertTrue(t.is_disabled("#chatMic"))
+        t.click("#readInstead")
+        self.assertTrue(t.is_visible("#myTurn h3"))
+        self.assertFalse(t.is_visible(".hintTerms"))
+        for error in ("not-allowed", "network", "no-speech", "audio-capture"):
+            t.click("#chatMic")
+            t.evaluate("e=>rec.onerror({error:e})", error)
+            self.assertIn("Không tính điểm", t.inner_text("#chatStatus"))
+            self.assertTrue(t.is_disabled("#chatNext"))
+        t.click("#chatMic")
+        t.click("#chatMic")
+        self.assertTrue(t.is_disabled("#chatNext"))
+        t.click("#chatMic")
+        t.evaluate("rec.say('我不知道。')")
+        t.click("#chatNext")
+        t.reload()
+        t.evaluate("studioReady")
+        self.mock_chat_audio()
+        self.assertEqual(t.input_value("#chatMode"), "Khó")
+        self.assertIn("我不知道", t.inner_text("#chatLog"))
+        t.click('[data-play="0"]')
+        t.evaluate("utter.onend()")
+        self.assertTrue(t.is_disabled("#chatMic"))
+        t.click('[data-play="1"]')
+        t.evaluate("window.late=utter;selectLesson(2);late.onend()")
+        self.assertTrue(t.is_disabled("#chatMic"))
+        t.evaluate("window.webkitSpeechRecognition=undefined;selectLesson(1)")
+        t.click('[data-play="1"]')
+        t.evaluate("utter.onend()")
+        self.assertTrue(t.is_disabled("#chatMic"))
+        t.fill("#typeInstead input", "我不知道")
+        t.click("#typeInstead button")
+        t.click("#chatNext")
+        t.evaluate("()=>{for(let i=2;i<20;i++)$('skipChat').click()}")
+        for text in ["Bỏ qua 18", "Văn bản 1", "Gặp lỗi nhận diện 1", "0/1 lượt nói"]:
+            self.assertIn(text, t.inner_text("#chatRound"))
+
+    def test_chat_import_options(self):
+        t = self.t
+        doc = json.loads(Path("templates/lesson-template.json").read_text())
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", json.dumps(doc))
+        t.click('[onclick="processImportedLesson()"]')
+        self.mock_chat_audio()
+        t.click("[data-play]")
+        t.evaluate("utter.onend()")
+        self.assertEqual(t.input_value("#storyList"), doc["dialogues"][0]["id"])
+        t.evaluate("""()=>{
+          const view=k=>!!document.querySelector('[data-support="'+k+'"]').getClientRects().length;
+          for(const [mode,expected] of [['Khó','0000'],['Trung bình','1000'],['Dễ','1111']]){
+             $('chatMode').value=mode;$('chatMode').dispatchEvent(new Event('change'));
+             if(['cn','pinyin','vi','all'].map(k=>Number(view(k))).join('')!==expected)throw Error(mode)
+          }
+          const boxes=[...document.querySelectorAll('#dialogue [data-hide]')];
+          for(let m=0;m<64;m++){
+             boxes.forEach((b,i)=>{if(b.checked!==!!(m&(1<<i)))b.click()});
+             if(!document.querySelector('#myTurn h3').getClientRects().length)throw Error('prompt');
+             boxes.forEach((b,i)=>{if(view(b.dataset.hide)!==!(b.checked||(i>=3&&boxes[5].checked)))throw Error(m)});
+          }
+          const copy={...current(),dialogues:undefined};speaking.open(copy);
+        }""")
+        self.assertIn("chưa có nội dung", t.inner_text("#exerciseContainer"))

@@ -21,10 +21,15 @@ const drillNames = {
 };
 function lessonInfo(l) {
   if (!l.lessonId) return {};
-  for (const key of ["lessonId", "name", "source"])
+  for (const key of ["lessonId", "name", "source", "dialogues"])
     if (l[key] !== undefined)
       checkShape(l[key], lessonSchema.properties[key], key);
-  return { lessonId: l.lessonId, source: l.source, name: l.name };
+  return {
+    lessonId: l.lessonId,
+    source: l.source,
+    name: l.name,
+    dialogues: l.dialogues,
+  };
 }
 const showTriple = (t) => [t.cn, t.pinyin, t.vi].join(" · ");
 function deepNotes(w) {
