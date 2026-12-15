@@ -84,6 +84,7 @@ function wordData(w, legacy = false) {
   return result;
 }
 function validate(data) {
+  data = withCatalog(data);
   check(
     data.version === 2 && Array.isArray(data.lessons) && data.lessons.length,
     "Bản sao không hợp lệ",
@@ -104,13 +105,9 @@ function validate(data) {
       id: l.id,
       title: l.title,
       level: clean(l.level),
-      words: l.words.map((w) =>
-        wordData(l.id === 1 ? completeOriginal(w) : w, true),
-      ),
-      exercises:
-        l.id === 1
-          ? officialBoyaLessons[0].exercises
-          : validateExercises(l.exercises ?? [], l.words),
+      ...(l.key ? { key: l.key, edited: l.edited } : {}),
+      words: l.words.map((w) => wordData(w, true)),
+      exercises: validateExercises(l.exercises ?? [], l.words),
     };
   });
   const records = Object.create(null);
@@ -123,67 +120,46 @@ function validate(data) {
     );
     records[k] = r;
   }
-  return { version: 2, lessons: list, records };
-}
-function completeOriginal(w) {
-  const original = officialBoyaLessons[0].words.find((x) => x.word === w.word);
-  if (!original) return w;
-  const uses = readings[0].find((x) => x.word === w.word).uses;
-  const updated = { ...w, uses: w.uses ?? uses };
-  if (!w.examplePinyin && w.exampleCn === original.exampleCn)
-    updated.examplePinyin = originalReadings[w.word] || original.examplePinyin;
-  if (
-    w.word === "吃素" &&
-    w.exampleCn === original.exampleCn &&
-    w.exampleVi === original.exampleVi &&
-    w.examplePinyin === original.examplePinyin
-  ) {
-    updated.exampleCn = "他天天吃素，身体却很好。";
-    updated.examplePinyin = "Tā tiāntiān chī sù, shēntǐ què hěn hǎo.";
-    updated.exampleVi = "Anh ấy ngày nào cũng ăn chay mà sức khỏe vẫn rất tốt.";
-  }
-  if (w.naturalUsage === original.naturalUsage)
-    updated.naturalUsage = uses.map((u) => u.context).join(" ");
-  if (w.errors === moreBoya[w.word][3] && corrections[w.word])
-    updated.errors += "\n" + corrections[w.word];
-  if (w.usage === [w.exampleCn, w.examplePinyin, w.exampleVi].join("\n"))
-    updated.usage = "";
-  return updated;
-}
-const initialLessons = structuredClone(officialBoyaLessons);
-for (const w of initialLessons[0].words) {
-  const [core, phrases, compare, errors] = moreBoya[w.word];
-  Object.assign(w, {
-    core,
-    phrases: phrases + "\n" + usageGlossary[w.word],
-    compare,
-    errors,
-    uses: readings[0].find((x) => x.word === w.word).uses,
-    usage: "",
-  });
+  return { version: 2, lessons: list, records, hidden: data.hidden };
 }
 let state,
   source,
   locked = false;
-try {
-  source = localStorage.getItem(KEY);
-  state = validate(
-    source !== null
-      ? JSON.parse(source)
-      : {
-          version: 2,
-          lessons: initialLessons.concat(
-            JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]") || [],
-          ),
-          records: {},
-        },
-  );
+function initializeState() {
+  const first = catalog.values().next().value;
+  const initial = {
+    version: 2,
+    lessons: [{ ...first, id: 1, edited: false }],
+    records: {},
+  };
+  try {
+    source = localStorage.getItem(KEY);
+    state = validate(
+      source !== null
+        ? JSON.parse(source)
+        : {
+            ...initial,
+            lessons: initial.lessons.concat(
+              JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]") || [],
+            ),
+          },
+    );
+  } catch {
+    locked = true;
+    state = validate(initial);
+    alert("Không đọc được dữ liệu. Đã khóa ghi để bảo vệ bản gốc.");
+  }
   lessons = state.lessons;
   currentLessonId = lessons[0].id;
-} catch {
-  locked = true;
-  state = { version: 2, lessons, records: {} };
-  alert("Không đọc được dữ liệu. Đã khóa ghi để bảo vệ bản gốc.");
+}
+// Only the browser cache uses references. Export and synchronization include full lessons.
+function localSnapshot(data) {
+  return JSON.stringify({
+    ...data,
+    lessons: data.lessons.map((l) =>
+      l.key && l.edited === false ? { id: l.id, key: l.key, edited: false } : l,
+    ),
+  });
 }
 function save(next, keepCopy = false) {
   check(
@@ -191,8 +167,8 @@ function save(next, keepCopy = false) {
     "Dữ liệu thay đổi hoặc bị khóa. Tải lại trang trước khi lưu.",
   );
   const valid = validate(next),
-    json = JSON.stringify(valid);
-  if (keepCopy) localStorage.setItem(KEY + "_previous", JSON.stringify(state));
+    json = localSnapshot(valid);
+  if (keepCopy) localStorage.setItem(KEY + "_previous", localSnapshot(state));
   localStorage.setItem(KEY, json);
   source = json;
   state = valid;
@@ -229,6 +205,7 @@ const button = (id, text, primary = false) =>
 function editLesson(index) {
   const l = structuredClone(current());
   function update() {
+    if (l.key) l.edited = true;
     replaceData(
       { ...state, lessons: lessons.map((x) => (x.id === l.id ? l : x)) },
       l.id,
@@ -267,8 +244,19 @@ function editLesson(index) {
         ),
         "Từ đã tồn tại",
       );
-      if (w.uses) next.uses = validateUses(JSON.parse($("structured").value));
-      if (l.id !== 1 && w.word !== next.word)
+      if (w.uses) {
+        next.uses = validateUses(JSON.parse($("structured").value));
+        check(
+          next.core &&
+            next.pos &&
+            tone(next.pinyin) &&
+            next.exampleCn &&
+            next.exampleVi &&
+            tone(next.examplePinyin),
+          "Cần đủ từ loại, nghĩa cốt lõi, Pinyin và ví dụ.",
+        );
+      }
+      if (w.word !== next.word)
         for (const q of l.exercises)
           if (q.focus === w.word) q.focus = next.word;
       l.words[index] = next;
@@ -310,7 +298,11 @@ function editLesson(index) {
     check(lessons.length > 1, "Cần giữ ít nhất một bài");
     if (confirm("Xóa bài " + l.title + "?"))
       replaceData(
-        { ...state, lessons: lessons.filter((x) => x.id !== l.id) },
+        {
+          ...state,
+          hidden: l.key ? [...state.hidden, l.key] : state.hidden,
+          lessons: lessons.filter((x) => x.id !== l.id),
+        },
         null,
         true,
       );
@@ -446,10 +438,12 @@ async function handleFileUpload(e) {
           : "");
       $("rawVocabInput").focus();
     }
-    if (!$("newLessonTitle").value)
-      $("newLessonTitle").value =
-        (/^\s*\{/.test(raw) && JSON.parse(raw).title) ||
-        f.name.replace(/\.[^.]+$/, "");
+    if (/\.json$/i.test(f.name)) {
+      const { meta } = readLesson(raw.trim());
+      $("newLessonTitle").value = meta.title || f.name.replace(/\.[^.]+$/, "");
+      previewRows();
+    } else if (!$("newLessonTitle").value)
+      $("newLessonTitle").value = f.name.replace(/\.[^.]+$/, "");
     $("importHint").textContent =
       "Đã đọc. Kiểm tra và chỉnh các cột trước khi lưu.";
   } catch (err) {
@@ -662,8 +656,12 @@ bind("study", study);
 let token = "",
   revision = null;
 async function request(route, body) {
+  check(
+    route === "ai" ? services.ai : services.backend,
+    "Dịch vụ chưa cấu hình",
+  );
   const send = () =>
-    fetch("/api/" + route, {
+    fetch("api/" + route, {
       method: "POST",
       headers: { "X-Studio": "2", Authorization: "Bearer " + token },
       body: body instanceof Blob ? body : JSON.stringify(body),
@@ -747,11 +745,6 @@ bind("aiImport", async () => {
   $("rawVocabInput").value = JSON.stringify(words, null, 2);
 });
 
-function originalFocus(q) {
-  return ["生气", "结婚", "不仅", "吃素", "发"][
-    officialBoyaLessons[0].exercises.indexOf(q)
-  ];
-}
 function optionHints(text) {
   return text.replace(/(\([^()\u4e00-\u9fff]+\))$/, "<span data-pin>$1</span>");
 }
@@ -805,12 +798,6 @@ function finishExercise(q, correct, box) {
       .filter(Boolean)
       .join("\n");
     box.append(extra);
-  }
-  if (current().id === 1 && answerNotes[q.focus] && !q.focusGenerated) {
-    const notes = document.createElement("p");
-    notes.style.whiteSpace = "pre-line";
-    notes.textContent = answerNotes[q.focus];
-    box.append(notes);
   }
 }
 
@@ -919,24 +906,29 @@ function validateExercises(list, words) {
       vietnamese: vi,
       sampleCn: cn,
       samplePinyin: pinyin,
-      answers: [cn],
+      answers: [...new Set([cn, ...(q.answers ?? []).map((a) => clean(a))])],
       explanation,
-      hints: [focus],
+      hints: q.hints?.length ? q.hints.map((a) => clean(a)) : [focus],
     };
   });
 }
 function readLesson(raw) {
   const meta = raw.startsWith("{") ? JSON.parse(raw) : {};
+  if (
+    meta.format !== undefined ||
+    meta.exercises !== undefined ||
+    meta.words?.some?.((w) => w?.uses !== undefined)
+  )
+    checkShape(meta);
   const rows = parseWords(raw);
   check(rows.length, "Bài chưa có từ");
   check(!meta.format || meta.format === "boya-2", "Phiên bản JSON chưa hỗ trợ");
   if (meta.format === "boya-2") {
-    check(
-      clean(meta.title) &&
-        Array.isArray(meta.exercises) &&
-        meta.exercises.length,
-      "Thiếu tiêu đề hoặc bài tập",
-    );
+    const names = new Set();
+    for (const w of rows) {
+      check(!names.has(identity(w.word)), "Trùng từ trong bài: " + w.word);
+      names.add(identity(w.word));
+    }
     check(
       rows.every((w) => w.exampleCn && w.exampleVi && tone(w.examplePinyin)),
       "Ví dụ cần đủ chữ Hán, Pinyin có dấu và dịch",
@@ -948,77 +940,58 @@ function readLesson(raw) {
     exercises: validateExercises(meta.exercises ?? [], rows),
   };
 }
-const diaryTitle = "Bài 2: 一篇日记 · Yì piān rìjì · Một trang nhật ký";
-function setLibraryMode(active) {
-  $("fileControls").hidden = active;
-  $("editSource").hidden = active;
-  $("toggleSource").hidden = !active;
-  $("previewRows").hidden = active;
-  $("importModal").firstElementChild.scrollTop = 0;
-}
-bind("toggleSource", () => {
-  $("editSource").hidden = false;
-  $("previewRows").hidden = false;
-  $("toggleSource").hidden = true;
-});
-function diary() {
-  const words = readings[1].map((w) => {
-    const result = wordData(w);
-    const ex = w.uses
-      .flatMap((u) => u.examples)
-      .find((e) => e.cn.includes(stripW(w.word)));
-    if (ex)
-      Object.assign(result, {
-        exampleCn: ex.cn,
-        examplePinyin: ex.pinyin,
-        exampleVi: ex.vi,
+
+bind("published", () => {
+  panel(
+    "Thư viện GitHub",
+    "<p>Bài được phát hành cùng website. Tiến độ và bài tự nhập chỉ lưu trên trình duyệt này.</p>" +
+      Array.from(catalog, ([key, lesson]) => {
+        const local = lessons.find((l) => l.key === key);
+        return (
+          "<p>" +
+          escapeHTML(lesson.title) +
+          " · " +
+          lesson.words.length +
+          " từ</p>" +
+          button("go-" + key, local ? "Mở bài" : "Hiện lại bài", true) +
+          (local?.edited ? button("reset-" + key, "Dùng bản GitHub") : "")
+        );
+      }).join(""),
+  );
+  for (const [key, lesson] of catalog) {
+    const local = lessons.find((l) => l.key === key);
+    function restore() {
+      const id = local?.id ?? Math.max(...lessons.map((l) => l.id)) + 1;
+      const fresh = { ...lesson, id, edited: false };
+      replaceData(
+        {
+          ...state,
+          hidden: state.hidden.filter((k) => k !== key),
+          lessons: local
+            ? lessons.map((l) => (l.id === id ? fresh : l))
+            : [...lessons, fresh],
+        },
+        id,
+        true,
+      );
+    }
+    bind("go-" + key, () => {
+      if (!local) return restore();
+      $("panel").close();
+      searchQuery = $("globalSearchInput").value = "";
+      switchMode("vocab");
+      selectLesson(local.id);
+    });
+    if (local?.edited)
+      bind("reset-" + key, () => {
+        if (
+          confirm(
+            "Thay chỉnh sửa của bài này bằng bản GitHub? Tiến độ được giữ. Nên sao lưu trước.",
+          )
+        )
+          restore();
       });
-    return result;
-  });
-  const exercises = words.map((w) => {
-    const u = w.uses[1],
-      ex = u.examples[0];
-    return {
-      type: "translation",
-      focus: w.word,
-      vietnamese: ex.vi,
-      sampleCn: ex.cn,
-      samplePinyin: ex.pinyin,
-      explanation:
-        u.context +
-        " " +
-        [u.phrase.cn, u.phrase.pinyin, u.phrase.vi].join(" · "),
-    };
-  });
-  return {
-    format: "boya-2",
-    title: diaryTitle,
-    level: "PDF 27–29 · Ví dụ và bài tập bổ sung",
-    words,
-    exercises,
-  };
-}
-bind("diary", () => {
-  const data = diary();
-  const found = lessons.find((l) => l.title === data.title);
-  if (found) {
-    searchQuery = $("globalSearchInput").value = "";
-    switchMode("vocab");
-    selectLesson(found.id);
-    return;
   }
-  if (
-    $("rawVocabInput").value &&
-    !confirm("Thay nội dung nhập chưa lưu bằng bài 2?")
-  )
-    return;
-  openImportModal();
-  setLibraryMode(true);
-  $("newLessonTitle").value = data.title;
-  $("rawVocabInput").value = JSON.stringify(data, null, 2);
-  $("ocrInfo").textContent =
-    "30 mục đã đối chiếu ảnh trang 27–29. Câu ví dụ và bài tập do Studio biên soạn.";
-  previewRows();
 });
 bind("pages2", () => {
   $("firstPage").value = 27;
@@ -1036,7 +1009,11 @@ function previewRows() {
     );
     const header = document.createElement("b");
     header.textContent =
-      rows.length + " mục · " + exercises.length + " bài tập";
+      rows.length +
+      " mục · " +
+      (exercises.length
+        ? exercises.length + " bài tập soạn sẵn"
+        : "Tự tạo bài tập");
     box.append(header);
     for (const [i, w] of rows.entries()) {
       const p = document.createElement("p");

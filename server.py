@@ -25,14 +25,29 @@ TOKEN = os.getenv("STUDIO_TOKEN", "")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+@app.get("/api/status")
+def capabilities():
+    return {"backend": bool(TOKEN), "ai": bool(TOKEN and os.getenv("OPENAI_API_KEY"))}
+
+
+@app.get("/lessons/{name}")
+def lesson_asset(name: str):
+    if (
+        not re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.json", name)
+        or not (ROOT / "lessons" / name).is_file()
+    ):
+        return JSONResponse({}, 404)
+    return FileResponse(ROOT / "lessons" / name, headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/{name}")
 @app.get("/")
 def asset(name: str = "index.html"):
     if name not in (
         "index.html",
         "studio.js",
-        "enrichment.js",
-        "library.js",
+        "lesson.schema.json",
+        "catalog.js",
         "example.json",
         "studio.css",
         "tailwind.css",

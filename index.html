@@ -17,8 +17,8 @@ header{top:env(safe-area-inset-top,0px)}
 .card-hover{transition:all .25s}.card-hover:hover{transform:translateY(-2px);box-shadow:0 10px 25px -5px rgba(0,0,0,.08)}
 </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
-<header class="bg-white border-b border-slate-200 sticky z-30 shadow-sm">
+<body inert class="antialiased min-h-screen flex flex-col">
+<p id="loading" role="status">Đang mở thư viện…</p><header class="bg-white border-b border-slate-200 sticky z-30 shadow-sm">
  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center gap-3">
   <div class="flex items-center justify-between">
    <div class="flex items-center gap-3">
@@ -54,9 +54,9 @@ header{top:env(safe-area-inset-top,0px)}
  </div>
 
  <nav id="studio" aria-label="Studio">
-<button id="diary">＋ Bài 2 · Nhật ký</button><button id="study">Ôn tập</button><button id="manage">Quản lý bài</button><button id="backup">Sao lưu</button>
+<button id="published">Thư viện GitHub</button><button id="study">Ôn tập</button><button id="manage">Quản lý bài</button><button id="backup">Sao lưu</button>
 <label>Khôi phục<input hidden id="restore" type="file" accept=".json"></label>
-<button id="cloud">Đồng bộ</button><button id="assistant">Trợ lý AI</button><button id="theme">◐ Sáng / tối</button>
+<button disabled id="cloud" data-label="Đồng bộ">Đồng bộ · tùy chọn</button><button disabled id="assistant" data-label="Trợ lý AI">Trợ lý AI · tùy chọn</button><button id="theme">◐ Sáng / tối</button>
 </nav>
 <dialog id="panel"><form method="dialog"><button aria-label="Đóng" class="float-right">✕</button></form><div id="content"></div></dialog>
 <div id="searchResultBanner" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -96,18 +96,18 @@ header{top:env(safe-area-inset-top,0px)}
   <div class="mt-4 space-y-4">
    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tên bài học (Ví dụ: Bài 5 • Gia đình)</label>
    <input type="text" id="newLessonTitle" placeholder="Nhập tên bài học..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-brand-500"></div>
-   <div id="fileControls"><fieldset class="pdf-range"><legend>PDF · chọn trước khi mở tệp (tối đa 20 trang/lượt)</legend>
+   <div id="fileControls"><fieldset hidden id="pdfOptions" class="pdf-range"><legend>PDF · chọn trước khi mở tệp (tối đa 20 trang/lượt)</legend>
 <label>Từ trang <input id="firstPage" type="number" min="1" value="1"></label>
 <label>Đến <input id="lastPage" type="number" min="1" placeholder="Cuối"></label>
 <label><input type="checkbox" id="scan"> Ép OCR</label>
 <button id="pages2">Bài 2 · 27–29</button>
 </fieldset>
 <div><div class="flex items-center justify-between mb-1"><label class="block text-xs font-semibold text-slate-700">Dán nội dung từ vựng</label>
-   <label class="cursor-pointer text-xs font-semibold text-brand-600">📁 TXT · CSV · JSON · PDF · Word · Ảnh<input type="file" accept=".txt,.csv,.json,.pdf,.docx,.doc,image/png,image/jpeg,image/webp" onchange="handleFileUpload(event)" class="hidden"></label></div>
-   <p class="text-xs my-2">Mỗi dòng: Hán | Pinyin | Nghĩa | Ví dụ | Dịch | Cách dùng | Emoji | Pinyin ví dụ | Từ loại. PDF, DOCX và ảnh cần máy chủ Studio. Kiểm tra kết quả trước khi lưu.</p>
-<button id="aiImport" class="text-brand-700 text-sm">Tạo bài từ văn bản bằng AI ↗</button> · <a href="example.json" download class="text-sm">Tải JSON mẫu</a>
+   <label class="cursor-pointer text-xs font-semibold text-brand-600">📁 <span id="formats">JSON · TXT · CSV</span><input id="upload" type="file" accept=".txt,.csv,.json" onchange="handleFileUpload(event)" class="hidden"></label></div>
+   <p class="text-xs my-2">Mỗi dòng: Hán | Pinyin | Nghĩa | Ví dụ | Dịch | Cách dùng | Emoji | Pinyin ví dụ | Từ loại. <span id="serviceNote">PDF, Word và OCR cần máy chủ riêng.</span></p>
+<button disabled data-label="Tạo bài bằng AI" id="aiImport" class="text-brand-700 text-sm">Tạo bài từ văn bản bằng AI ↗</button> · <a href="example.json" download class="text-sm">Tải JSON mẫu</a> · <a href="lesson.schema.json" download class="text-sm">JSON Schema</a>
 </div></div><div><p id="ocrInfo" role="status"></p>
-<button id="toggleSource" class="text-sm text-brand-700" hidden>Chỉnh sửa JSON</button><div id="editSource"><label for="rawVocabInput" class="text-sm">Xem và sửa văn bản trích xuất hoặc dán JSON</label>
+<div id="editSource"><label for="rawVocabInput" class="text-sm">Xem và sửa văn bản trích xuất hoặc dán JSON</label>
 <textarea id="rawVocabInput" rows="6" placeholder="Mỗi dòng một từ theo định dạng:&#10;Từ vựng | Pinyin | Nghĩa tiếng Việt | Ví dụ tiếng Trung | Nghĩa ví dụ | Cách dùng tự nhiên" class="w-full p-3.5 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500"></textarea></div></div>
   </div>
   <button id="previewRows" class="text-brand-700 text-sm">Kiểm tra và xem trước từng mục</button>
@@ -131,69 +131,17 @@ header{top:env(safe-area-inset-top,0px)}
 </div>
 
 <script>
-const officialBoyaLessons = [
-{
- id:1, title:"Bài 1: 三封E-mail (Ba bức thư điện tử)", level:"Đơn nguyên 1 • Trang 2-3",
- words:[
-  {word:"商场",pinyin:"shāngchǎng",pos:"Danh từ (名)",meaning:"trung tâm thương mại, cửa hàng bách hóa",exampleCn:"她周末喜欢去逛商场，周末商场里的人特别多。",examplePinyin:"Tā zhōumò xǐhuan qù guàng shāngchǎng, zhōumò shāngchǎng lǐ de rén tèbié duō.",exampleVi:"Cuối tuần cô ấy thích đi dạo trung tâm thương mại, cuối tuần người ở đó cực kỳ đông.",naturalUsage:"Kết hợp tự nhiên: 一家商场, 大商场, 百货商场 (trung tâm bách hóa), 逛商场 (đi dạo TTTM)."},
-  {word:"吃素",pinyin:"chī sù",pos:"Động từ ly hợp (动)",meaning:"ăn chay",exampleCn:"你们吃素的人应该来中国，他天天吃素，身体却很好。",examplePinyin:"Nǐmen chī sù de rén yīnggāi lái Zhōngguó, tā tiāntiān chī sù, shēntǐ què hěn hǎo.",exampleVi:"Những người ăn chay như các bạn nên đến Trung Quốc, anh ấy ngày nào cũng ăn chay mà sức khỏe vẫn rất tốt.",naturalUsage:"Từ ly hợp: 吃过素, 吃了一年素. Trái nghĩa với 吃荤 (chī hūn - ăn mặn)."},
-  {word:"不仅",pinyin:"bùjǐn",pos:"Liên từ (连)",meaning:"không những, không chỉ",exampleCn:"中国菜里不仅有很多种素菜，而且做法也特别多。",examplePinyin:"Zhōngguó cài lǐ bùjǐn yǒu hěn duō zhǒng sùcài, érqiě zuòfǎ yě tèbié duō.",exampleVi:"Trong món ăn Trung Quốc không những có rất nhiều loại món chay, mà cách chế biến cũng đặc biệt phong phú.",naturalUsage:"Thường đi cặp: 「不仅……，而且 / 还 / 也……」 (Không những... mà còn...). Dùng nhiều trong văn viết và diễn đạt trang trọng."},
-  {word:"素菜",pinyin:"sùcài",pos:"Danh từ (名)",meaning:"món chay, món rau",exampleCn:"他点了两个素菜和一个汤。",exampleVi:"Anh ấy đã gọi hai món chay và một món canh.",naturalUsage:"Kết hợp với động từ 点 (gọi món): 点素菜; 做素菜 (nấu món chay)."},
-  {word:"做法",pinyin:"zuòfǎ",pos:"Danh từ (名)",meaning:"cách làm, cách chế biến",exampleCn:"这道菜的做法很简单，你很快就能学会。",exampleVi:"Cách làm món này rất đơn giản, bạn rất nhanh sẽ học được thôi.",naturalUsage:"Dùng cho cả cách nấu món ăn (菜的做法) lẫn cách giải quyết sự việc (这种做法很对 - cách làm này rất đúng)."},
-  {word:"茄子",pinyin:"qiézi",pos:"Danh từ (名)",meaning:"cà tím",exampleCn:"我一连吃了一个星期茄子，现在一点儿也不想吃了。",exampleVi:"Tôi đã ăn cà tím liền một tuần lễ, giờ chẳng muốn ăn cà tím chút nào nữa.",naturalUsage:"Món ăn quen thuộc: 烧茄子 (cà tím om), 鱼香茄子 (cà tím sốt hương cá)."},
-  {word:"一连",pinyin:"yīlián",pos:"Phó từ (副)",meaning:"liền một mạch, liên tục",exampleCn:"一连好几个星期，他都没有跟家里人联系。",exampleVi:"Liên tiếp mấy tuần liền, cậu ấy đều không liên lạc với người nhà.",naturalUsage:"Đứng trước động từ, phía sau bắt buộc phải có số lượng từ chỉ thời gian hoặc số lần (一连三天, 一连吃了五碗)."},
-  {word:"空儿",pinyin:"kòngr",pos:"Danh từ (名)",meaning:"thời gian rảnh rỗi",exampleCn:"有空儿给我写E-mail吧！明天下午两点以后我有空儿。",exampleVi:"Có thời gian rảnh thì viết E-mail cho mình nhé! Chiều mai sau 2 giờ mình rảnh.",naturalUsage:"Khẩu ngữ miền Bắc Trung Quốc hay thêm âm uốn lưỡi (儿). Cụm cố định: 有空儿 (rảnh), 没空儿 (bận), 抽空儿 (tranh thủ lúc rảnh)."},
-  {word:"恢复",pinyin:"huīfù",pos:"Động từ (动)",meaning:"hồi phục, khôi phục",exampleCn:"你爸爸身体恢复得越来越好，睡觉很好，吃得也挺多。",exampleVi:"Sức khỏe của bố con hồi phục ngày càng tốt, ngủ ngon, ăn cũng khá nhiều.",naturalUsage:"Thường dùng: 恢复健康 (hồi phục sức khỏe), 恢复得很好 (hồi phục rất tốt), 恢复工作 (quay lại làm việc)."},
-  {word:"血压",pinyin:"xuèyā",pos:"Danh từ (名)",meaning:"huyết áp",exampleCn:"我的血压现在没那么高了，不过我还是每天吃药。",exampleVi:"Huyết áp của mẹ bây giờ không cao như vậy nữa rồi, nhưng mẹ vẫn uống thuốc mỗi ngày.",naturalUsage:"Kết hợp: 高血压 (cao huyết áp), 低血压 (huyết áp thấp), 血压太高 (huyết áp quá cao)."},
-  {word:"结婚",pinyin:"jié hūn",pos:"Động từ ly hợp (动)",meaning:"kết hôn, cưới",exampleCn:"你大哥打算明年和丽丽结婚。",exampleVi:"Anh cả của con dự định năm sau kết hôn với Lệ Lệ.",naturalUsage:"Từ ly hợp: KHÔNG nói 「结婚丽丽」 mà phải nói 「和/跟丽丽结婚」. Có thể tách: 结过婚, 结了两次婚."},
-  {word:"老板",pinyin:"lǎobǎn",pos:"Danh từ (名)",meaning:"ông chủ, sếp",exampleCn:"他和原来的老板吵架了，一生气就离开了那家公司。",exampleVi:"Anh ấy cãi nhau với ông chủ cũ, vừa nổi giận liền nghỉ việc ở công ty đó.",naturalUsage:"Dùng gọi chủ cửa hàng, giám đốc công ty nhỏ hoặc gọi thân mật sếp trực tiếp."},
-  {word:"吵架",pinyin:"chǎo jià",pos:"Động từ ly hợp (动)",meaning:"cãi nhau",exampleCn:"他们俩从来没有和老板吵过架。",exampleVi:"Hai người họ chưa bao giờ cãi nhau với ông chủ.",naturalUsage:"Từ ly hợp: 和/跟某人吵架 (cãi nhau với ai), 吵了一架 (cãi nhau một trận)."},
-  {word:"生气",pinyin:"shēng qì",pos:"Động từ ly hợp (动)",meaning:"tức giận, giận dỗi",exampleCn:"哥哥很生老板的气，所以离开了公司。",exampleVi:"Anh trai rất giận ông chủ, vì thế đã rời khỏi công ty.",naturalUsage:"Cực kỳ lưu ý ngữ pháp Boya: KHÔNG nói 「生气老板」, phải nói 「生老板的气」 hoặc 「跟老板生气」!"},
-  {word:"公司",pinyin:"gōngsī",pos:"Danh từ (名)",meaning:"công ty",exampleCn:"他在一家合资公司找到了一份工作。",exampleVi:"Cậu ấy đã tìm được một công việc ở một công ty liên doanh.",naturalUsage:"Lượng từ dùng 「家」: 一家公司 (một công ty), 开公司 (mở công ty)."},
-  {word:"份",pinyin:"fèn",pos:"Lượng từ (量)",meaning:"phần, bản, suất (dùng cho công việc, quà, báo)",exampleCn:"他准备在国内找一份需要用汉语的工作。",exampleVi:"Cậu ấy chuẩn bị tìm một công việc cần dùng tiếng Trung ở trong nước.",naturalUsage:"Lượng từ chuẩn xác cho: 一份工作 (một công việc), 一份礼物 (một món quà), 一份报纸 (một tờ báo)."},
-  {word:"担心",pinyin:"dān xīn",pos:"Động từ ly hợp (动)",meaning:"lo lắng",exampleCn:"我有点儿为他担心，我们为她担了半天心。",exampleVi:"Mẹ hơi lo lắng cho anh ấy, chúng tôi lo cho cô ấy cả buổi trời.",naturalUsage:"Cấu trúc: 为某人担心 (lo lắng cho ai) hoặc 担心 + sự việc (担心他找不到工作)."},
-  {word:"电脑",pinyin:"diànnǎo",pos:"Danh từ (名)",meaning:"máy vi tính",exampleCn:"前一段时间我的电脑坏了，所以到现在才回复。",exampleVi:"Thời gian trước máy tính của mình bị hỏng, nên đến bây giờ mới trả lời được.",naturalUsage:"Lượng từ dùng 「台」(tái): 一台电脑 (một chiếc máy tính)."},
-  {word:"回复",pinyin:"huífù",pos:"Động từ (动)",meaning:"trả lời, hồi âm (thư, tin nhắn, đơn)",exampleCn:"朋友给你发了E-mail，你多长时间以后回复他们？",exampleVi:"Bạn bè gửi E-mail cho bạn, bao lâu sau thì bạn hồi âm cho họ?",naturalUsage:"Dùng cho văn bản/tin nhắn: 回复E-mail, 回复短信 (trả lời tin nhắn), 回复申请 (trả lời đơn xin việc)."},
-  {word:"发",pinyin:"fā",pos:"Động từ (动)",meaning:"gửi (thư, tin nhắn, ảnh)",exampleCn:"我昨天给爸爸妈妈发了一些我刚拍的照片。",exampleVi:"Hôm qua tôi đã gửi cho bố mẹ một ít ảnh tôi vừa chụp.",naturalUsage:"Cấu trúc: 给某人发 + E-mail / 短信 / 照片 / 微信."},
-  {word:"肯定",pinyin:"kěndìng",pos:"Phó từ (副)",meaning:"chắc chắn, khẳng định",exampleCn:"知道我们在中国见到谁了吗？你肯定猜不到，是毛毛。",exampleVi:"Biết tụi mình gặp ai ở Trung Quốc không? Cậu chắc chắn đoán không ra đâu, là Mao Mao đấy.",naturalUsage:"Thể hiện sự phán đoán rất chắc chắn của người nói: 明天肯定下雨 (Ngày mai chắc chắn mưa)."},
-  {word:"猜",pinyin:"cāi",pos:"Động từ (动)",meaning:"đoán",exampleCn:"你猜对了！这次我真的猜错了。",exampleVi:"Bạn đoán đúng rồi! Lần này tôi đoán sai thật rồi.",naturalUsage:"Hay đi kèm bổ ngữ kết quả: 猜对了 (đoán đúng), 猜错了 (đoán sai), 猜不到 (không đoán ra)."},
-  {word:"记得",pinyin:"jìde",pos:"Động từ (动)",meaning:"nhớ (còn nhớ)",exampleCn:"还记得吗？我们一起上汉语课的时候，毛毛老睡觉。",exampleVi:"Còn nhớ không? Hồi tụi mình học lớp tiếng Trung cùng nhau, Mao Mao toàn ngủ gật.",naturalUsage:"Nhấn mạnh ký ức vẫn còn lưu giữ, không quên. Phủ định dùng 不记得 (không nhớ)."},
-  {word:"毕业",pinyin:"bì yè",pos:"Động từ ly hợp (动)",meaning:"tốt nghiệp",exampleCn:"大学毕业后，他去了中国学习汉语。",exampleVi:"Sau khi tốt nghiệp đại học, cậu ấy đã sang Trung Quốc học tiếng Trung.",naturalUsage:"Lỗi sai kinh điển cần tránh: KHÔNG nói 「毕业大学」, phải nói 「大学毕业」 hoặc 「从北京大学毕业」!"},
-  {word:"设计",pinyin:"shèjì",pos:"Động từ (动)",meaning:"thiết kế",exampleCn:"他在一家广告设计公司工作。",exampleVi:"Anh ấy làm việc tại một công ty thiết kế quảng cáo.",naturalUsage:"Kết hợp: 设计服装 (thiết kế thời trang), 设计房屋 (thiết kế nhà ở), 设计广告 (thiết kế quảng cáo)."},
-  {word:"瘦",pinyin:"shòu",pos:"Tính từ (形)",meaning:"gầy, ốm",exampleCn:"他虽然吃得很多，不过还是很瘦。",examplePinyin:"Tā suīrán chī de hěn duō, bùguò háishì hěn shòu.",exampleVi:"Cậu ấy tuy ăn rất nhiều, nhưng vẫn rất gầy.",naturalUsage:"Trái nghĩa với 胖 (pàng - béo/mập). Dùng khen dáng người mảnh mai cũng có thể dùng 瘦."}
- ],
- exercises:[
-  {type:"context",question:"Theo ngữ pháp Bài 1 (Từ ly hợp - 离合词), câu nào sau đây diễn đạt đúng và tự nhiên nhất khi nói 'Anh trai tôi rất giận sếp'?",options:[
-   {text:"我哥哥很生老板的气。",correct:true,feedback:"Chính xác! 「生气」 là từ ly hợp nên tân ngữ chỉ người phải chèn vào giữa: 「生 + 某人 + 的气」 hoặc 「跟某人生气」."},
-   {text:"我哥哥很生气老板。",correct:false,feedback:"Sai ngữ pháp! Trong sách Boya trang 9 đã lưu ý rõ: 「生气」 là từ ly hợp, không mang trực tiếp tân ngữ phía sau (×生气他)."},
-   {text:"我哥哥老板很生气。",correct:false,feedback:"Sai trật tự câu, dễ gây hiểu nhầm thành 'Sếp của anh trai tôi tức giận'."}]},
-  {type:"collocation",question:"Hoàn thành câu hội thoại sử dụng từ vựng Bài 1:\nA: 你大哥打算什么时候和丽丽______？\nB: 明年春节以后，他们现在已经开始准备了。",options:[
-   {text:"结婚 (jié hūn)",correct:true,feedback:"Chuẩn xác! Cấu trúc 「和/跟某人结婚」 (kết hôn với ai) dùng đúng chuẩn từ ly hợp của Bài 1."},
-   {text:"恢复 (huīfù)",correct:false,feedback:"「恢复」 nghĩa là hồi phục (sức khỏe), không hợp ngữ cảnh."},
-   {text:"设计 (shèjì)",correct:false,feedback:"「设计」 nghĩa là thiết kế, không đi với 「和丽丽」 theo nghĩa này."}]},
-  {type:"sentence",question:"Sắp xếp các từ sau thành câu đúng ngữ pháp Bài 1:",words:["中国菜里","不仅","素菜","有很多种","而且","做法也特别多"],answer:"中国菜里不仅有很多种素菜而且做法也特别多",translation:"Trong món ăn Trung Quốc không những có rất nhiều loại món chay mà cách làm cũng đặc biệt nhiều."},
-  {type:"translation",vietnamese:"Anh ấy ngày nào cũng ăn chay, nhưng sức khỏe lại rất tốt.",hints:["天天","吃素","却","身体很好"],answers:["他天天吃素，身体却很好。","他天天吃素,身体却很好。","他天天吃素，身体却很好"],sampleCn:"他天天吃素，身体却很好。",samplePinyin:"Tā tiāntiān chī sù, shēntǐ què hěn hǎo.",explanation:"Dùng 「天天吃素」 (ngày nào cũng ăn chay) và phó từ chuyển ý 「却」 (lại/nhưng) đứng sau chủ ngữ 「身体」 để tạo sắc thái tự nhiên chuẩn sách Boya."},
-  {type:"translation",vietnamese:"Hôm qua tôi đã gửi cho bố mẹ một ít ảnh tôi vừa chụp.",hints:["给……发","刚","照片"],answers:["我昨天给爸爸妈妈发了一些我刚拍的照片。","我昨天给爸爸妈妈发了一些我刚拍的照片","昨天我给爸爸妈妈发了一些我刚拍的照片。"],sampleCn:"我昨天给爸爸妈妈发了一些我刚拍的照片。",samplePinyin:"Wǒ zuótiān gěi bàba māma fā le yīxiē wǒ gāng pāi de zhàopiàn.",explanation:"Cấu trúc 「给某人发 + 照片」 (gửi ảnh cho ai) kết hợp với 「刚」 (vừa mới) chỉ hành động xảy ra cách đây không lâu."}
- ]
-}
-/*MORE_LESSONS*/
-];
-
 // ---- State ----
 const CUSTOM_KEY='boya_custom_lessons_v1';
-let lessons=structuredClone(officialBoyaLessons);
-let currentLessonId=lessons[0].id,currentMode='vocab',currentExerciseType='context',currentQuestionIndex=0;
+let lessons=[];
+let currentLessonId=null,currentMode='vocab',currentExerciseType='context',currentQuestionIndex=0;
 let hidePinyin=false,hideMeaning=false,searchQuery='',selectedSentenceWords=[];
 const $=id=>document.getElementById(id);
 const EX_TYPES=[['context','Dạng 1 • Ngữ cảnh','Diễn đạt tự nhiên','Sắc thái & ngữ pháp'],['collocation','Dạng 2 • Kết hợp từ','Hội thoại thực tế','Từ bài này + bài trước'],['sentence','Dạng 3 • Đặt câu','Sắp xếp trật tự từ','Ngữ pháp trọng tâm'],['translation','Dạng 4 • Dịch Việt → Trung','Chuyển câu tiếng Trung','Gõ câu & đối chiếu mẫu']];
 
-window.onload=function(){renderLessonTabs();renderExTypeBar();setModeButtons();renderCurrentView()};
-
-
 
 function renderLessonTabs(){
- $('diary').textContent=lessons.some(l=>l.title===diaryTitle)?'Bài 2 · Nhật ký':'＋ Bài 2 · Nhật ký';
- $('lessonTabsContainer').innerHTML=lessons.map(l=>`<button onclick="selectLesson(${l.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${l.id===currentLessonId?'bg-brand-600 text-white shadow-sm':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${l.title===officialBoyaLessons[0].title?"Bài 1 · 三封 E-mail · Sān fēng E-mail · Ba bức thư điện tử":l.title}</button>`).join('');
+ $('lessonTabsContainer').innerHTML=lessons.map(l=>`<button onclick="selectLesson(${l.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${l.id===currentLessonId?'bg-brand-600 text-white shadow-sm':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHTML(l.title)}</button>`).join('');
  updateScopeBanner();
 }
 function selectLesson(id){currentLessonId=id;currentQuestionIndex=0;selectedSentenceWords=[];window.currentShuffledBank=null;renderLessonTabs();renderCurrentView()}
@@ -260,14 +208,14 @@ const stripW=s=>s==="老（是）"?"老是":s.replace(/[…()（）]/g,'');
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const keyOf=e=>(e.question||'')+(e.answer||'')+(e.vietnamese||'');
 const exCache={};
-function chunk(w){const b=stripW(w.word),c=[];w.exampleCn.split(/[，。！？；：、,.!?;:“”]/).filter(Boolean).forEach(s=>{const i=s.indexOf(b);c.push(...(i>=0?[s.slice(0,i),b,s.slice(i+b.length)]:s.length>6?s.match(/.{1,3}/g):[s]).filter(Boolean))});return c.length>=3&&c.length<=9&&new Set(c).size===c.length?c:null}
+function chunk(w){const b=stripW(w.word),c=[];w.exampleCn.split(/[，。！？；：、,.!?;:“”]/).filter(Boolean).forEach(s=>{const i=s.indexOf(b);c.push(...(i>=0?[s.slice(0,i),b,s.slice(i+b.length)]:s.length>6?s.match(/.{1,3}/g):[s]).filter(Boolean))});return c.length>=2&&c.length<=9&&new Set(c).size===c.length?c:null}
 function buildPool(i,type){
  const L=lessons[i],W=sh(L.words),P=[];for(let j=0;j<=i;j++)P.push(...lessons[j].words);
- const out=L.exercises.filter(e=>e.type===type).map(e=>({...e,focus:e.focus||originalFocus(e)})),seen=new Set(out.map(keyOf));
+ const out=L.exercises.filter(e=>e.type===type),seen=new Set(out.map(keyOf));
  const mc=(q,right,wrong,fb)=>({type,question:q,options:sh([{text:right,correct:true,feedback:fb},...wrong.map(([t,f])=>({text:t,correct:false,feedback:f}))])});
  let n=0,g=0;
  while(out.length<10&&g++<80){
-  if(!W.length)break; const k=n++,w=W[k%W.length],kind=(k+Math.floor(k/W.length))%4,d=sh(P.filter(x=>x.word!==w.word)).slice(0,2),b=stripW(w.word);
+  if(!W.length)break; const k=n++,w=W[k%W.length],kind=(k%W.length+Math.floor(k/W.length))%4,d=sh(P.filter(x=>x.word!==w.word)).slice(0,2),b=stripW(w.word);
   if(d.length<2 && ['context','collocation'].includes(type))continue;let q;
   if(type==='collocation'&&(!w.exampleCn||!w.exampleVi))continue;
   if(type==='translation'&&kind%2&&(!w.exampleCn||!w.exampleVi))continue;
@@ -284,7 +232,7 @@ function buildPool(i,type){
    q={type,question:'Sắp xếp các cụm sau thành câu hoàn chỉnh:',words:sh(c),answer:c.join(''),translation:w.exampleVi};
   }else if(kind%2===0)q={type,vietnamese:`Từ tiếng Trung có nghĩa: "${w.meaning}"`,hints:[w.pinyin],answers:[b,w.word],sampleCn:w.word,samplePinyin:w.pinyin,explanation:`${w.meaning}. ${w.naturalUsage}`};
   else q={type,vietnamese:w.exampleVi,hints:[w.word],answers:[w.exampleCn],sampleCn:w.exampleCn,samplePinyin:w.examplePinyin||'',explanation:`Từ trọng tâm: ${w.word} (${w.pinyin}) – ${w.meaning}. ${w.naturalUsage}`};
-  if(q.options && (q.options.some(o=>!o.text)||new Set(q.options.map(o=>o.text)).size!==q.options.length))continue; q.focus=w.word;q.focusGenerated=true; if(seen.has(keyOf(q)))continue;seen.add(keyOf(q));out.push(q);
+  if(q.options && (q.options.some(o=>!o.text)||new Set(q.options.map(o=>o.text)).size!==q.options.length))continue; q.focus=w.word; if(seen.has(keyOf(q)))continue;seen.add(keyOf(q));out.push(q);
  }
  return out;
 }
@@ -375,15 +323,15 @@ function revealSampleTranslation(){const[,q]=cur(),fb=$('translationFeedback');m
 function nextQuestion(){currentQuestionIndex++;selectedSentenceWords=[];window.currentShuffledBank=null;renderPracticeExercise()}
 
 // ---- Import custom lesson ----
-function openImportModal(){setLibraryMode(false);$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài bạn thêm sẽ được lưu trong trình duyệt này.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
-function closeImportModal(){if($("toggleSource").hidden===false && $("editSource").hidden){$("rawVocabInput").value=$("newLessonTitle").value=$("ocrInfo").textContent="";$("reviewRows").replaceChildren()}const m=$('importModal');m.classList.add('hidden');m.classList.remove('flex')}
+function openImportModal(){$("importModal").firstElementChild.scrollTop=0;$('importHint').textContent=`Hiện ứng dụng đã nạp ${lessons.length} bài. Bài nhập ở đây chỉ lưu trên trình duyệt này. Để dùng trên mọi thiết bị, gửi JSON cho Codex.`;const m=$('importModal');m.classList.remove('hidden');m.classList.add('flex')}
+function closeImportModal(){const m=$('importModal');m.classList.add('hidden');m.classList.remove('flex')}
 function showToast(msg,icon='✅'){
  const t=$('toastBox');$('toastMessage').textContent=msg;$('toastIcon').textContent=icon;
  t.classList.remove('translate-y-20','opacity-0');setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),3200);
 }
 </script>
-<script src="enrichment.js"></script>
-<script src="library.js"></script>
+<script src="catalog.js"></script>
 <script src="studio.js"></script>
+<script>window.studioReady=startStudio()</script>
 </body>
 </html>

@@ -1,12 +1,15 @@
 # Boya Vocab Studio 2.0 • Bản phát triển
 
-**[Bắt đầu trên Windows 10 và iPhone](WINDOWS.md)** · **[Dùng thử, kiểm tra OCR và nhập JSON từ ChatGPT](TRY.md)** · **[JSON mẫu](example.json)**
+**[Tạo bài bằng ChatGPT](CHATGPT.md)** · **[JSON mẫu](example.json)** · **[JSON Schema](lesson.schema.json)** · **[Kiểm tra tính năng](TRY.md)**
 
-Trang tĩnh cho người học tiếng Trung. Có thể học và sao lưu mà không đăng ký dịch vụ. [Kế hoạch và tiêu chí nghiệm thu](PLAN.md) ghi rõ phạm vi đã thử.
+## Học trên GitHub Pages
 
-## Chạy miễn phí
+Mở trang đã triển khai trên iPhone hoặc máy tính. Chọn bài, mở **Học sâu**, **Luyện tập** hoặc **Ôn tập**. Học, nhập JSON/TXT, chấm bài theo mẫu, thống kê và sao lưu đều chạy ngay trên trình duyệt. Không cần Python, máy chủ cá nhân hay API Key. Phát âm phụ thuộc trình duyệt và giọng hệ thống. Tra Hanzii cần Internet.
 
-Trong thư mục dự án, chạy `python3 -m http.server 8000 --bind 127.0.0.1` và mở `http://127.0.0.1:8000/` trên cùng máy. Chỉ dùng máy chủ tĩnh này để phát triển cục bộ. Khi xuất bản trang tĩnh, phục vụ đúng 7 tệp cùng thư mục gồm `index.html`, `studio.js`, `enrichment.js`, `library.js`, `example.json`, `studio.css`, `tailwind.css`. CSS đã biên dịch sẵn. Khi đổi lớp Tailwind, chạy `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
+- **Bài chung** nằm trong [lessons/](lessons/). [Danh mục](lessons/index.json) trỏ đến từng JSON. Bài mới xuất hiện trên mọi thiết bị khi phiên bản mới đã được triển khai và tải lại. Chỉ đẩy nhánh phát triển sẽ không cập nhật website đang phục vụ từ nhánh khác.
+- **Bài riêng** nhập qua Thêm bài lưu trên trình duyệt. Nút này không ghi vào GitHub. Muốn phát hành cho mọi thiết bị, gửi JSON hoặc TXT cho Codex theo [hướng dẫn](CHATGPT.md).
+- **Tiến độ riêng** không đi theo GitHub Pages. Dùng Sao lưu và Khôi phục để chuyển thủ công qua iCloud Drive hoặc bật máy chủ riêng tùy chọn. Bản sao lưu bao gồm toàn bộ thư viện. Khôi phục sẽ thay thế dữ liệu cá nhân, không tự gộp. Bài chung chưa chỉnh sửa dùng nội dung mới nhất.
+- Mỗi bài chung đã sửa trên máy được giữ riêng để tránh mất nội dung. **Thư viện GitHub → Dùng bản GitHub** trả bài đó về bản đã phát hành sau khi xác nhận. Bài chung xóa trên máy có thể hiện lại từ thư viện. Bản cũ không đánh dấu chỉnh sửa sẽ được giữ thận trọng như bản cá nhân.
 
 **Giữ dữ liệu cũ.** Dùng cùng trình duyệt, giao thức, tên miền và cổng với trang cũ. Khi chưa có bản v2, ứng dụng đọc bài gốc và `boya_custom_lessons_v1`. Khóa cũ không bị ghi. Nhấn **Sao lưu** để tải JSON trước khi chỉnh sửa, chuyển máy, đổi địa chỉ hay xóa bộ nhớ trình duyệt. V2 ghi vào `boya_studio_v2`. Nếu trình duyệt chặn ghi hoặc dữ liệu hỏng, giữ nguyên bộ nhớ và xuất bản gốc từ trình duyệt trước khi xử lý. Bản 2.0 không đọc được bộ nhớ ở địa chỉ khác.
 
@@ -22,13 +25,11 @@ Ví dụ TXT
 学习|xuéxí|học|我学习汉语。|Tôi học tiếng Trung.|Dùng với môn học.|📖|Wǒ xuéxí Hànyǔ.|Động từ
 ```
 
-Ví dụ JSON nhập bài
+## Tệp triển khai Pages
 
-```json
-{"words":[{"word":"学习","pinyin":"xuéxí","meaning":"học","pos":"Động từ","exampleCn":"我学习汉语。","examplePinyin":"Wǒ xuéxí Hànyǔ.","exampleVi":"Tôi học tiếng Trung.","naturalUsage":"Dùng với môn học."}]}
-```
+Phục vụ nguyên cấu trúc tương đối gồm `index.html`, `studio.js`, `catalog.js`, `studio.css`, `tailwind.css`, `example.json`, `lesson.schema.json` và toàn bộ `lessons/`. Không cần bước biên dịch. Tải trang qua HTTPS, không mở trực tiếp bằng file:// vì trình duyệt có thể chặn đọc JSON. Khi đổi lớp Tailwind, có thể tạo lại CSS bằng `npx --yes tailwindcss@3.4.17 -i base.css -o tailwind.css --minify`.
 
-Có thể thêm các chuỗi `core`, `usage`, `phrases`, `compare`, `errors`. Mỗi cách dùng nên có ví dụ riêng và đủ Hán, Pinyin, Việt. Chương trình chưa xác minh chất lượng ngôn ngữ tự động.
+Các chức năng chưa cấu hình được đánh dấu trên trang. Chỉ cần đọc [hướng dẫn Windows](WINDOWS.md) nếu muốn tự chạy máy chủ riêng cho OCR, đồng bộ hoặc AI.
 
 ## Máy chủ cá nhân tùy chọn
 
@@ -72,4 +73,4 @@ Khi triển khai lâu dài, dùng kho bí mật của máy chủ. Cho phép HTTP
 
 ## Kiểm thử
 
-Sau bước cài máy chủ, cài Chromium ở `/usr/bin/chromium`, phông Noto CJK và hai gói ngôn ngữ OCR. Chạy `python -m pip install playwright` rồi `python -m unittest -v`. Bộ thử tự khởi động máy chủ trên cổng tạm với SQLite riêng, không sử dụng khóa AI thật. Kiểm tra trước khi phân phối các điều khoản PyMuPDF (AGPL hoặc giấy phép thương mại).
+Sau bước cài máy chủ, cài Chromium ở `/usr/bin/chromium`, phông Noto CJK và hai gói ngôn ngữ OCR. Chạy `python -m pip install playwright jsonschema` rồi `python -m unittest -v`. Bộ thử tự khởi động máy chủ trên cổng tạm với SQLite riêng, không sử dụng khóa AI thật. Kiểm tra trước khi phân phối các điều khoản PyMuPDF (AGPL hoặc giấy phép thương mại).

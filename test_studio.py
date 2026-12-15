@@ -66,6 +66,7 @@ class Studio(unittest.TestCase):
             lambda d: d.accept(self.token) if d.type == "prompt" else d.accept(),
         )
         t.goto(self.base)
+        t.wait_for_selector("body[data-services=checked]")
         return t
 
     def tearDown(self):
@@ -110,6 +111,7 @@ class Studio(unittest.TestCase):
         self.assertEqual(t.evaluate("document.body.scrollWidth"), 375)
         t.click("#theme")
         t.reload()
+        t.evaluate("window.studioReady")
         self.assertTrue(
             t.evaluate("document.documentElement.classList.contains('dark')")
         )
@@ -132,6 +134,7 @@ class Studio(unittest.TestCase):
             else:
                 t.click("#known")
         t.reload()
+        t.evaluate("window.studioReady")
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 4)
         t.click("#study")
         t.select_option("#scope", "due")
@@ -152,6 +155,7 @@ class Studio(unittest.TestCase):
         )
         t.evaluate("s=>localStorage.setItem(CUSTOM_KEY,s)", old)
         t.reload()
+        t.evaluate("window.studioReady")
         for ext, data in [
             ("txt", "你好|nǐ hǎo|xin chào\n你好|nǐ hǎo|xin chào\n旧|jiù|cũ"),
             ("csv", '茶,chá,"trà, chè"'),
@@ -187,9 +191,9 @@ class Studio(unittest.TestCase):
             t.click("#backup")
         t.click("#manage")
         t.click("#delete")
-        self.assertEqual(t.evaluate("lessons.length"), 4)
+        self.assertEqual(t.evaluate("lessons.length"), 5)
         t.set_input_files("#restore", dl.value.path())
-        t.wait_for_function("lessons.length===5")
+        t.wait_for_function("lessons.length===6")
         self.assertEqual(t.evaluate("localStorage.getItem(CUSTOM_KEY)"), old)
 
     def test_sync(self):
@@ -208,9 +212,8 @@ class Studio(unittest.TestCase):
         u.click("#pull")
         u.wait_for_function("record(current().words[0]).ok===1")
         t.keyboard.press("Escape")
-        t.click("#assistant")
-        t.click("#ask")
-        t.wait_for_selector("text=Máy chủ chưa cấu hình")
+        self.assertTrue(t.is_disabled("#assistant"))
+        self.assertIn("chưa cấu hình", t.inner_text("#assistant"))
         self.assertEqual(t.request.post(self.base + "/api/read").status, 401)
 
     def test_documents(self):
@@ -251,7 +254,7 @@ class Studio(unittest.TestCase):
         for line in ("商场|shāngchǎng|trùng", "测试|cèshì|<script>", "[{}]"):
             t.fill("#rawVocabInput", line)
             t.click('[onclick="processImportedLesson()"]')
-            self.assertEqual(t.evaluate("lessons.length"), 1)
+            self.assertEqual(t.evaluate("lessons.length"), 2)
             self.assertTrue(t.is_visible("#importModal"))
         t.evaluate("closeImportModal()")
         t.click("#manage")
@@ -260,10 +263,11 @@ class Studio(unittest.TestCase):
         t.click("#manage")
         t.click("#undo")
         self.assertEqual(
-            t.evaluate("current().title"), t.evaluate("officialBoyaLessons[0].title")
+            t.evaluate("current().title"), t.evaluate("catalog.get('boya-01').title")
         )
         t.evaluate("localStorage.setItem(KEY,'corrupt')")
         t.reload()
+        t.evaluate("window.studioReady")
         self.assertTrue(t.evaluate("locked"))
         self.assertEqual(t.evaluate("localStorage.getItem(KEY)"), "corrupt")
 
@@ -312,10 +316,8 @@ class Studio(unittest.TestCase):
             t.locator("#study").evaluate("el=>getComputedStyle(el).backgroundColor"),
             "rgb(255, 255, 255)",
         )
-        t.click("#diary")
-        self.assertFalse(t.is_visible("#editSource"))
-        self.assertIn("30 mục", t.inner_text("#reviewRows"))
-        t.click('[onclick="processImportedLesson()"]')
+        t.click("#published")
+        t.click("#go-boya-02")
         expected = "头 入学 手续 痛苦 预习 锻炼 收获 首先 准确 明白 题 尤其 填 阅读 老（是） 不少 同时 熟悉 环境 适应 想象 网 交通 逛 例如 砍价 国际 必要 交流 ……通".split()
         self.assertEqual(t.evaluate("current().words.map(w=>w.word)"), expected)
         self.assertEqual(t.locator(".usage-note").count(), 60)
@@ -340,7 +342,8 @@ class Studio(unittest.TestCase):
         self.assertIn("Chính xác", t.inner_text("#translationFeedback"))
         self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
         t.reload()
-        t.click("#diary")
+        t.evaluate("window.studioReady")
+        t.locator("#lessonTabsContainer button").nth(1).click()
         self.assertEqual(t.evaluate("current().exercises.length"), 30)
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 1)
         t.click("#cloud")
@@ -349,7 +352,7 @@ class Studio(unittest.TestCase):
         second = self.page()
         second.click("#cloud")
         second.click("#pull")
-        second.wait_for_function("lessons.length===2")
+        second.wait_for_function("state.records['头']?.ok===1")
         self.assertEqual(second.evaluate("lessons[1].words[29].uses.length"), 2)
         self.assertEqual(second.evaluate("lessons[1].exercises.length"), 30)
 
@@ -362,7 +365,7 @@ class Studio(unittest.TestCase):
             del bad["words"][0]["uses"][0]["examples"][1][field]
             t.fill("#rawVocabInput", json.dumps(bad))
             t.click('[onclick="processImportedLesson()"]')
-            self.assertEqual(t.evaluate("lessons.length"), 1)
+            self.assertEqual(t.evaluate("lessons.length"), 2)
         t.set_input_files(
             "#importModal input[type=file]", str(Path("example.json").resolve())
         )
@@ -388,9 +391,9 @@ class Studio(unittest.TestCase):
         t.click("#manage")
         t.click("#delete")
         t.set_input_files("#restore", dl.value.path())
-        t.wait_for_function("lessons.length===2")
+        t.wait_for_function("lessons.length===3")
         self.assertEqual(
-            t.evaluate("lessons[1].exercises[0].samplePinyin"),
+            t.evaluate("lessons[2].exercises[0].samplePinyin"),
             obj["exercises"][0]["samplePinyin"],
         )
 
@@ -410,7 +413,7 @@ class Studio(unittest.TestCase):
         t.fill("#rawVocabInput", "入学|rù xué|nhập học")
         t.click("#previewRows")
         self.assertIn("1 mục", t.inner_text("#reviewRows"))
-        self.assertEqual(t.evaluate("lessons.length"), 1)
+        self.assertEqual(t.evaluate("lessons.length"), 2)
 
     def test_range_and_permissions(self):
         with pymupdf.open() as doc:
@@ -436,6 +439,7 @@ class Studio(unittest.TestCase):
         t = self.t
         t.evaluate("""()=>{
           const old=structuredClone(state)
+          for(const l of old.lessons){delete l.key;delete l.edited}
           for(const w of old.lessons[0].words)delete w.uses
           old.lessons[0].words[3].examplePinyin=""
           old.lessons[0].words[1].meaning="Ghi chú riêng"
@@ -443,6 +447,7 @@ class Studio(unittest.TestCase):
           localStorage.setItem(KEY,JSON.stringify(old))
         }""")
         t.reload()
+        t.evaluate("window.studioReady")
         self.assertEqual(t.evaluate("current().words[1].meaning"), "Ghi chú riêng")
         self.assertTrue(t.evaluate("current().words[3].examplePinyin"))
         self.assertEqual(t.evaluate("current().words[3].uses.length"), 2)

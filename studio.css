@@ -212,7 +212,7 @@ main {
 #importHint {
   overflow-wrap: anywhere;
 }
-#studio #diary {
+#studio #published {
   color: #047857;
   background: #ecfdf5;
   border-color: #a7f3d0;
@@ -231,7 +231,7 @@ main {
 .dark #reviewRows b {
   color: #6ee7b7;
 }
-.dark #studio #diary {
+.dark #studio #published {
   background: #064e3b;
   color: #d1fae5;
 }
@@ -245,4 +245,17 @@ main {
 }
 #importModal > div > .border-b button {
   flex-shrink: 0;
+}
+#studio button:disabled,
+#aiImport:disabled {
+  cursor: default;
+  opacity: 0.65;
+  font-weight: 400;
+}
+#pdfOptions[hidden] {
+  display: none;
+}
+#loading {
+  padding: 2rem;
+  text-align: center;
 }

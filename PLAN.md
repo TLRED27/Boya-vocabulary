@@ -1,5 +1,9 @@
 # Kế hoạch Boya Vocab Studio 2.0
 
+## Ưu tiên GitHub Pages
+
+Dùng [định dạng bài chung](CHATGPT.md) và các tệp trong lessons/ làm nguồn chính. Ưu tiên ChatGPT bên ngoài để đọc PDF, sau đó Codex kiểm tra và đưa nội dung vào Git. Giữ OCR, AI tích hợp và đồng bộ máy chủ là lựa chọn bổ sung.
+
 ## Cập nhật nhánh thử nghiệm
 
 Đã bổ sung hai cách dùng mỗi mục cho 26 từ bài 1 và 30 mục bài 2. Bài 2 dùng danh sách từ trong bản PDF nén 238 trang, số trang PDF 27–29 tương ứng trang in 13–15. Đã kiểm tra nhập PDF thật bằng Chromium và máy chủ cục bộ. Các ví dụ bổ sung do Studio biên soạn, chưa có giáo viên độc lập thẩm định. Hướng dẫn mới nằm trong [TRY.md](TRY.md) và [WINDOWS.md](WINDOWS.md).
@@ -8,7 +12,7 @@
 
 Kho ban đầu chứa một tệp index.html. CSS lấy từ Tailwind CDN và phông từ Google. Một bài có 26 từ, 5 bài tập soạn tay. Tìm kiếm xuyên bài, phát âm bằng Web Speech, tra Hanzii, ẩn nghĩa và Pinyin chạy trên trình duyệt. Bộ tạo bài tập trộn từ bài cũ, lưu tạm theo bài và dạng, hỗ trợ ngữ cảnh, kết hợp từ, xếp câu và dịch Việt sang Trung. Dữ liệu nhập v1 chỉ lưu trong trình duyệt. Bộ đọc cũ tách dòng theo dấu | kể cả khi chọn JSON, tự chèn nội dung thay thế và bỏ qua lỗi ghi.
 
-Giữ nguyên khối officialBoyaLessons, giao diện thẻ, các tab và bốn dạng bài. Tách dữ liệu bổ sung, mã Studio và máy chủ tùy chọn. CSS cục bộ giữ bảng màu, phông dự phòng theo hệ điều hành có thể khác. Xóa bộ nhớ bài tập sau sửa. Không ghi ngược vào dữ liệu v1.
+Dữ liệu bài gốc và nội dung bổ sung đã chuyển sang lessons/boya-01.json và lessons/boya-02.json. Giữ giao diện thẻ, các tab và bốn dạng bài. Tách dữ liệu bổ sung, mã Studio và máy chủ tùy chọn. CSS cục bộ giữ bảng màu, phông dự phòng theo hệ điều hành có thể khác. Xóa bộ nhớ bài tập sau sửa. Không ghi ngược vào dữ liệu v1.
 
 ## Các giai đoạn theo ưu tiên
 

@@ -1,4 +1,6 @@
-# Dùng thử riêng trên Windows 10 và iPhone
+# Tùy chọn nâng cao trên Windows 10 và iPhone
+
+**Học trên GitHub Pages hoặc nhập JSON không cần cài đặt.** Xem [hướng dẫn ChatGPT](CHATGPT.md). Các bước dưới đây dành cho người muốn tự chạy bản phát triển, OCR, đồng bộ riêng hoặc AI.
 
 ## Chạy thử trên máy tính
 
