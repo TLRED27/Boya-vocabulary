@@ -67,3 +67,24 @@ Dùng mẫu `templates/lesson-template.json`. Ví dụ với câu “Tối nay t
 ```
 
 Mỗi gợi ý cần đủ chữ Hán, Pinyin có dấu và nghĩa theo câu. Tránh tiết lộ cả đáp án. Với boya-3 cũ thiếu gợi ý, trang tìm từ qua `related`, đối chiếu với câu mẫu và dùng dữ liệu của bài. Nếu đề yêu cầu dịch đúng một từ, trang che chữ trong cụm minh họa. Nếu thiếu dữ liệu phù hợp, hãy bổ sung gợi ý theo mẫu rồi nhập lại. Ba lựa chọn ẩn được nhớ riêng trên từng trình duyệt. Khi ẩn toàn bộ, hai lựa chọn còn lại vẫn được giữ.
+
+### Luyện nói trong phần Ôn tập
+
+Chọn Dạng 5, chọn cấp độ và số câu, sau đó nhấn **Lượt mới**. Nếu ít câu hơn mức chọn, ứng dụng dùng số câu có sẵn. Khi luyện hỗn hợp, các cấp độ được xen kẽ. Nhấn micro, đợi “Đang nghe…” rồi trả lời bằng tiếng Trung. Bấm kết thúc hoặc chờ trình duyệt dừng. Có thể bật ghi âm trước khi nói để nghe lại nếu thiết bị hỗ trợ đồng thời hai thao tác. Bản ghi tạm mất khi chuyển câu hoặc thử lại.
+
+Với boya-3, cấp độ 1 dùng cụm từ, cấp độ 2 dùng câu ví dụ và bài dịch. Cấp độ 3 ưu tiên các bài tập `translation` có trường tùy chọn sau.
+
+```json
+{
+  "speaking": {
+    "prompt": "Bạn cùng phòng hỏi dự định tối nay. Hãy nói rằng bạn muốn viết nhật ký.",
+    "alternatives": [
+      {"cn":"今晚我打算写日记。","pinyin":"Jīnwǎn wǒ dǎsuàn xiě rìjì.","vi":"Tối nay tôi định viết nhật ký."}
+    ]
+  }
+}
+```
+
+Câu mẫu và phương án dịch có sẵn cũng được chấp nhận. Phương án trong `speaking` chỉ bổ sung cho luyện nói. Nếu bài cũ thiếu tình huống, ứng dụng dùng ngữ cảnh và ví dụ của cách dùng để luyện có hướng dẫn. Dữ liệu tối giản thiếu ví dụ có thể không đủ cho mọi cấp độ.
+
+Web Speech API cần trình duyệt hỗ trợ, quyền micro và có thể cần kết nối mạng. Trình duyệt có thể gửi âm thanh cho dịch vụ nhận diện. Website chỉ lưu thứ tự câu, lựa chọn lượt và kết quả trên trình duyệt, không lưu âm thanh hoặc bản chép lời trong tiến độ. Mỗi câu tính theo lần trả lời có kết quả gần nhất khi bấm **Câu tiếp theo**. Bỏ qua và lỗi micro không tính vào tỷ lệ. Kết quả văn bản tách riêng. Tỷ lệ khớp chỉ so nội dung chữ với mẫu gần nhất, không đánh giá phát âm hay thanh điệu.
