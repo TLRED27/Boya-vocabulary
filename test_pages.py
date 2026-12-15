@@ -73,7 +73,7 @@ class Pages(unittest.TestCase):
         for selector in ["#assistant", "#cloud", "#aiImport"]:
             self.assertTrue(t.is_disabled(selector))
         self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
-        self.assertEqual(t.evaluate("lessons.map(l=>l.words.length)"), [26, 30])
+        self.assertEqual(t.evaluate("lessons.map(l=>l.words.length)"), [26, 30, 34])
         t.evaluate("openImportModal()")
         self.assertFalse(t.is_visible("#pdfOptions"))
         data = json.loads(Path("templates/lesson-template.json").read_text())
@@ -82,15 +82,15 @@ class Pages(unittest.TestCase):
         t.click('[onclick="processImportedLesson()"]')
         self.assertEqual(t.evaluate("current().title"), data["title"])
         for typ in ["context", "collocation", "translation", "sentence"]:
-            self.assertGreater(t.evaluate("type=>buildPool(2,type).length", typ), 0)
+            self.assertGreater(t.evaluate("type=>buildPool(3,type).length", typ), 0)
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons.length"), 3)
+        self.assertEqual(t.evaluate("lessons.length"), 4)
         with t.expect_download() as dl:
             t.click("#backup")
         backup = json.loads(dl.value.path().read_text())
-        self.assertEqual([len(l["words"]) for l in backup["lessons"]], [26, 30, 1])
-        self.assertEqual(self.page().evaluate("lessons.length"), 2)
+        self.assertEqual([len(l["words"]) for l in backup["lessons"]], [26, 30, 34, 1])
+        self.assertEqual(self.page().evaluate("lessons.length"), 3)
 
     def test_publication(self):
         t = self.t
@@ -138,11 +138,11 @@ class Pages(unittest.TestCase):
         t.click("#delete")
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons.length"), 2)
+        self.assertEqual(t.evaluate("lessons.length"), 3)
         t.click("#published")
         t.click("#go-boya-01")
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 1)
-        self.assertEqual(t.evaluate("lessons.length"), 3)
+        self.assertEqual(t.evaluate("lessons.length"), 4)
 
     def test_schema_and_errors(self):
         schema = json.loads(Path("schemas/lesson.schema.json").read_text())
@@ -203,7 +203,7 @@ class Pages(unittest.TestCase):
     def test_drills(self):
         t = self.t
         t.evaluate("() => {window.calls=[];window.speakChinese=text=>calls.push(text)}")
-        for lesson in [1, 2]:
+        for lesson in [1, 2, 3]:
             t.evaluate("id=>selectLesson(id)", lesson)
             self.assertTrue(
                 t.evaluate(
@@ -298,20 +298,24 @@ class Pages(unittest.TestCase):
         first = t.evaluate("record(current().words[0])")
         doc["title"] = "Đã phát hành"
         folder = self.root / "data"
-        (folder / "lesson-03.json").write_text(json.dumps(doc))
+        (folder / "lesson-next.json").write_text(json.dumps(doc))
         manifest = folder / "lessons.json"
         manifest.write_text(
             json.dumps(
                 json.loads(manifest.read_text())
-                + [dict(id=doc["lessonId"], file="lesson-03.json", title=doc["title"])]
+                + [
+                    dict(
+                        id=doc["lessonId"], file="lesson-next.json", title=doc["title"]
+                    )
+                ]
             )
         )
         for _ in range(2):
             t.reload()
             t.evaluate("studioReady")
-            self.assertEqual(t.evaluate("lessons.length"), 3)
-            self.assertEqual(t.evaluate("lessons[2].title"), doc["title"])
-            self.assertEqual(t.evaluate("record(lessons[2].words[0])"), first)
+            self.assertEqual(t.evaluate("lessons.length"), 4)
+            self.assertEqual(t.evaluate("lessons[3].title"), doc["title"])
+            self.assertEqual(t.evaluate("record(lessons[3].words[0])"), first)
         t.click("#published")
         t.click("#private-sample-01")
         self.assertIn("Ghi chép", t.evaluate("current().title"))
@@ -384,12 +388,12 @@ class Pages(unittest.TestCase):
         saved = t.evaluate("current().words[0].id")
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons[2].words[0].id"), saved)
-        self.assertEqual(t.evaluate("record(lessons[2].words[0]).ok"), 1)
+        self.assertEqual(t.evaluate("lessons[3].words[0].id"), saved)
+        self.assertEqual(t.evaluate("record(lessons[3].words[0]).ok"), 1)
 
     def test_icons(self):
         t = self.t
-        for lesson, count in [(1, 26), (2, 30)]:
+        for lesson, count in [(1, 26), (2, 30), (3, 34)]:
             t.evaluate("id=>selectLesson(id)", lesson)
             for _ in range(2):
                 icons = t.locator('[title="Hình minh hoạ"]').all_text_contents()
@@ -681,7 +685,7 @@ class Pages(unittest.TestCase):
         t.set_input_files("#restore", dl.value.path())
         t.wait_for_function("localStorage.getItem(KEY+'_previous')!==null")
         self.assertEqual(t.evaluate("state.records['boya-02-w001'].ok"), 6)
-        self.assertEqual(t.evaluate("lessons.length"), 2)
+        self.assertEqual(t.evaluate("lessons.length"), 3)
 
     def test_v1_diary_content_guard(self):
         t = self.t
@@ -701,4 +705,81 @@ class Pages(unittest.TestCase):
         self.assertEqual(t.evaluate("lessons.filter(l=>l.key==='boya-02').length"), 1)
         self.assertEqual(
             t.evaluate("JSON.parse(localStorage.getItem(CUSTOM_KEY)).length"), 2
+        )
+
+    def test_study_abroad_upgrade_and_authored_drills(self):
+        # Simulate the existing two-lesson catalog, then publish lesson 3.
+        t = self.t
+        path = self.root / "data/lessons.json"
+        manifest = json.loads(path.read_text())
+        self.assertEqual(
+            [l["id"] for l in manifest[:3]], ["boya-01", "boya-02", "boya-03"]
+        )
+        path.write_text(json.dumps(manifest[:2]))
+        t.reload()
+        t.evaluate("studioReady")
+        t.evaluate(
+            "grade(lessons[0].words[0], true); grade(lessons[1].words[0], false)"
+        )
+        previous = t.evaluate("state.records")
+        path.write_text(json.dumps(manifest))
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertEqual(t.evaluate("state.records"), previous)
+        for i, size in enumerate([26, 30, 34]):
+            t.locator("#lessonTabsContainer button").nth(i).click()
+            self.assertEqual(t.locator("#vocabListContainer > div").count(), size)
+        self.assertEqual(t.evaluate("current().title"), "Bài 3 · Du học Trung Quốc")
+        words = t.evaluate("current().words")
+        expected = "如果 告诉 聊天儿 课堂 动作 重复 急 直 摸 肚 解释 替 炒 几乎 有用 肝 下水 感激 帮忙 普通话 标准 曾经 对话 好 由于 流利 足够 方言 东北 严肃 主持 口音 古老肉 西红柿炒鸡蛋".split()
+        self.assertEqual([w["word"] for w in words], expected)
+        for i, w in enumerate(words, 1):
+            self.assertEqual((w["order"], w["id"]), (i, f"boya-03-w{i:03d}"))
+            self.assertTrue(w["emoji"] and len(w["uses"]) >= 2)
+        self.assertEqual(
+            [words[i - 1]["pinyin"] for i in (10, 17, 24, 25)],
+            ["dǔ", "xiàshui", "hào", "yóuyú"],
+        )
+        t.click("#drills")
+        t.select_option("#drillSource", "authored")
+        types = t.evaluate("Object.keys(drillNames)")
+        self.assertEqual(len(types), 11)
+        total = 0
+        for kind in types:
+            t.select_option("#drillType", kind)
+            count = t.evaluate(
+                """kind=>{
+              const queue=drillPool(kind,'authored');
+              for(const q of queue){
+                const a=q.answer;
+                if(q.options){
+                  const i=q.options.findIndex(o=>showTriple(o)===showTriple(a));
+                  $('choice'+i).click();
+                }else{
+                  if(q.parts){
+                    for(const part of q.parts){
+                      Array.from(document.querySelectorAll('#drillInput [id^=part]'))
+                        .find(btn=>btn.textContent===part.cn).click();
+                    }
+                  }else{
+                    $('written').value=kind==='pinyin'?a.pinyin:kind==='zh_vi'?a.vi:a.cn;
+                  }
+                  $('markDrill').click();
+                }
+                if(!$('drillResult').textContent.includes('Chính xác'))throw Error(q.id);
+                $('advance').click();
+              }
+              return queue.length;
+            }""",
+                kind,
+            )
+            self.assertGreater(count, 0, kind)
+            total += count
+        self.assertEqual(total, 230)
+        t.reload()
+        t.evaluate("studioReady")
+        for key, old in previous.items():
+            self.assertEqual(t.evaluate("id=>state.records[id]", key), old)
+        self.assertEqual(
+            t.evaluate("lessons[2].words.reduce((s,w)=>s+record(w).ok,0)"), total
         )

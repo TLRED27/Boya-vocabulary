@@ -196,9 +196,9 @@ class Studio(unittest.TestCase):
             t.click("#backup")
         t.click("#manage")
         t.click("#delete")
-        self.assertEqual(t.evaluate("lessons.length"), 5)
+        self.assertEqual(t.evaluate("lessons.length"), 6)
         t.set_input_files("#restore", dl.value.path())
-        t.wait_for_function("lessons.length===6")
+        t.wait_for_function("lessons.length===7")
         self.assertEqual(t.evaluate("localStorage.getItem(CUSTOM_KEY)"), old)
 
     def test_sync(self):
@@ -259,7 +259,7 @@ class Studio(unittest.TestCase):
         for line in ("商场|shāngchǎng|trùng", "测试|cèshì|<script>", "[{}]"):
             t.fill("#rawVocabInput", line)
             t.click('[onclick="processImportedLesson()"]')
-            self.assertEqual(t.evaluate("lessons.length"), 2)
+            self.assertEqual(t.evaluate("lessons.length"), 3)
             self.assertTrue(t.is_visible("#importModal"))
         t.evaluate("closeImportModal()")
         t.click("#manage")
@@ -332,7 +332,7 @@ class Studio(unittest.TestCase):
             t.evaluate(
                 "lessons.flatMap(l=>l.words).flatMap(w=>w.uses).flatMap(u=>u.examples).length"
             ),
-            224,
+            361,
         )
         self.assertTrue(
             t.evaluate("current().words.every(w=>w.exampleCn.includes(stripW(w.word)))")
@@ -370,7 +370,7 @@ class Studio(unittest.TestCase):
             del bad["words"][0]["uses"][0]["examples"][1][field]
             t.fill("#rawVocabInput", json.dumps(bad))
             t.click('[onclick="processImportedLesson()"]')
-            self.assertEqual(t.evaluate("lessons.length"), 2)
+            self.assertEqual(t.evaluate("lessons.length"), 3)
         t.set_input_files(
             "#importModal input[type=file]",
             str(Path("templates/lesson-template.json").resolve()),
@@ -397,9 +397,9 @@ class Studio(unittest.TestCase):
         t.click("#manage")
         t.click("#delete")
         t.set_input_files("#restore", dl.value.path())
-        t.wait_for_function("lessons.length===3")
+        t.wait_for_function("lessons.length===4")
         self.assertEqual(
-            t.evaluate("lessons[2].exercises[0].answer.pinyin"),
+            t.evaluate("lessons[3].exercises[0].answer.pinyin"),
             obj["exercises"][0]["answer"]["pinyin"],
         )
 
@@ -419,7 +419,7 @@ class Studio(unittest.TestCase):
         t.fill("#rawVocabInput", "入学|rù xué|nhập học")
         t.click("#previewRows")
         self.assertIn("1 mục", t.inner_text("#reviewRows"))
-        self.assertEqual(t.evaluate("lessons.length"), 2)
+        self.assertEqual(t.evaluate("lessons.length"), 3)
 
     def test_range_and_permissions(self):
         with pymupdf.open() as doc:
@@ -445,6 +445,7 @@ class Studio(unittest.TestCase):
         t = self.t
         t.evaluate("""()=>{
           const old=structuredClone(state)
+          old.lessons=old.lessons.slice(0,2) // before lesson 3 was published
           for(const l of old.lessons){delete l.key;delete l.edited;delete l.lessonId}
           for(const w of old.lessons[0].words){delete w.uses;delete w.id}
           old.lessons[0].words[3].examplePinyin=""
