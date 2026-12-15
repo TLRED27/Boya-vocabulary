@@ -141,6 +141,18 @@
           "pinyin": "Wǒ jīnwǎn xiǎng xiě rìjì.",
           "vi": "Tối nay tôi muốn viết nhật ký."
         }
+      ],
+      "hints": [
+        {
+          "cn": "写日记",
+          "pinyin": "xiě rìjì",
+          "vi": "viết nhật ký"
+        },
+        {
+          "cn": "今晚",
+          "pinyin": "jīnwǎn",
+          "vi": "tối nay"
+        }
       ]
     },
     {

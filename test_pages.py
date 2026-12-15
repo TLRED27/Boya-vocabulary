@@ -783,3 +783,90 @@ class Pages(unittest.TestCase):
         self.assertEqual(
             t.evaluate("lessons[2].words.reduce((s,w)=>s+record(w).ok,0)"), total
         )
+
+    def test_translation_hint_controls(self):
+        t = self.t
+        self.assertEqual(
+            t.evaluate("""()=>lessons.flatMap(l=>l.words.filter(w=>
+            [w.word,w.exampleCn].some(sampleCn=>!translationTerms({sampleCn,related:[w.id]},l.words).length)
+        ).map(w=>w.word))"""),
+            [],
+        )
+        for width in (430, 1440):
+            t.set_viewport_size({"width": width, "height": 932})
+            counts = t.evaluate(
+                """dark=>{
+                document.documentElement.classList.toggle('dark',dark);
+                switchMode('practice'); setExerciseType('translation');
+                const visible=e=>!!e.getClientRects().length;
+                return lessons.map(l=>{
+                    selectLesson(l.id);
+                    const pool=cur()[0];
+                    for(const q of pool){
+                        const root=document.querySelector('#exerciseContainer .translationHelp');
+                        const checks=[...root.querySelectorAll('input')];
+                        const terms=[...root.querySelectorAll('.hintTerm')];
+                        const fail=msg=>{throw Error([l.id,q.sampleCn,msg].join(' '))};
+                        if(checks.length!==3||!terms.length||q.hints && terms.length!==q.hints.length)fail('count');
+                        const input=$('translationInput');
+                        input.value='đang nhập 中文';
+                        for(const mask of [0,1,2,3,7,6,5,4,0]){
+                            checks.forEach((el,i)=>{if(el.checked!==!!(mask&(1<<i)))el.click()});
+                            if(!checks.every(visible)||cur()[1]!==q||input.value!=='đang nhập 中文')fail('state');
+                            if(visible(root.querySelector('b'))!==!(mask&4))fail('title');
+                            for(const term of terms){
+                                const [cn,pin,vi]=term.children;
+                                if(![cn,pin,vi].every(el=>el.textContent.trim())||
+                                   cn.textContent===q.sampleCn||visible(cn)!==!(mask&4)||
+                                   visible(pin)!==!(mask&5)||visible(vi)!==!(mask&6))fail(mask);
+                            }
+                            if(root.scrollWidth>root.clientWidth+1)fail('overflow');
+                        }
+                        nextQuestion();
+                    }
+                    return pool.length;
+                });
+            }""",
+                width == 430,
+            )
+            self.assertEqual(counts, [10, 30, 20])
+
+    def test_translation_import_and_preferences(self):
+        t = self.t
+        data = json.loads(Path("templates/lesson-template.json").read_text())
+        q = next(e for e in data["exercises"] if e["type"] == "translation")
+        del q["hints"]
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", json.dumps(data))
+        t.click('[onclick="processImportedLesson()"]')
+        start = "()=>{switchMode('practice');setExerciseType('translation')}"
+        t.evaluate(start)
+        self.assertEqual(t.inner_text(".hintTerm strong"), "日记")
+        self.assertEqual(
+            t.evaluate(
+                """()=>translationTerms({focus:'日记',sampleCn:'我写日记。',hints:['我写日记','不相关']})[0].cn"""
+            ),
+            "日记",
+        )
+        for k in ["pinyin", "all"]:
+            t.check(f".translationHelp [data-mask={k}]")
+        t.evaluate(
+            "()=>{nextQuestion();selectLesson(lessons[0].id);switchMode('vocab');switchMode('practice')}"
+        )
+        flags = "Array.from(document.querySelectorAll('.translationHelp input'),el=>el.checked)"
+        self.assertEqual(t.evaluate(flags), [True, False, True])
+        t.reload()
+        t.evaluate("studioReady")
+        t.evaluate(start)
+        self.assertEqual(t.evaluate(flags), [True, False, True])
+        saved = t.context.storage_state()
+        t.context.close()
+        reopened = self.browser.new_page(storage_state=saved)
+        reopened.goto(self.url)
+        reopened.evaluate("studioReady")
+        reopened.evaluate(start)
+        self.assertEqual(reopened.evaluate(flags), [True, False, True])
+        reopened.uncheck("[data-mask=all]")
+        self.assertTrue(reopened.is_visible(".hintTerm strong"))
+        self.assertFalse(reopened.is_visible(".hintTerm [data-part=pinyin]"))
+        self.assertTrue(reopened.is_visible(".hintTerm [data-part=vi]"))

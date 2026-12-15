@@ -29,3 +29,7 @@ Bạn là giáo viên tiếng Trung cho người Việt và biên tập viên d�
 
 9. Trả lại một tệp .json tải được. Nếu không thể đính kèm tệp, trả đúng nội dung JSON thuần. Không đặt lời dẫn, chú thích hay dấu bao Markdown vào tệp. Không xuất khóa API, mật khẩu hoặc dữ liệu tiến độ học tập.
 ```
+
+### Gợi ý Dạng 4
+
+Với mỗi câu `translation`, hãy điền `related` bằng ID từ trọng tâm trong bài và tạo mảng `hints` gồm một hoặc nhiều mục như trong mẫu. Mỗi mục phải có `cn`, `pinyin` có dấu thanh đúng theo ngữ cảnh và `vi` tương ứng. Đặt trọng tâm trước. Dùng dấu … cho cấu trúc gián đoạn. Kiểm tra thứ tự chữ Hán trong `answer.cn`. Không đưa cả câu mẫu, phương án dịch khác hoặc các mảnh ghép tiết lộ nguyên câu vào gợi ý. Nếu dịch một từ, hãy cung cấp cụm từ minh họa chứa từ đó trong `collocations` của mục từ.

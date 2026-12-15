@@ -426,6 +426,7 @@
           }
         },
         "hints": {
+          "description": "Với translation, cung cấp từ hoặc cấu trúc trọng tâm theo ngữ cảnh, đủ cn, pinyin có dấu và vi. Không chép cả đáp án.",
           "type": "array",
           "minItems": 0,
           "items": {
