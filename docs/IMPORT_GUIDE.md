@@ -77,7 +77,7 @@ Website lưu tệp ảnh cục bộ trong bộ nhớ đệm của trình duyệt
 
 ### Tích hợp hình ảnh vào GitHub
 
-Gửi Codex tệp JSON và bộ WebP theo ID. Nếu bổ sung cho bài đã có, chỉ cần gửi tên bài và các ảnh mới. Dùng [image-manifest.json](../assets/vocabulary/image-manifest.json) để tìm các mục `missing`. Ghép chỉ dẫn chung trong `style` với nội dung `prompt` của từng mục khi tạo ảnh. Không cần tải danh sách này để học.
+Chỉ cần gửi Codex tệp JSON và yêu cầu thêm bài vào kho. Theo [AGENTS.md](../AGENTS.md), Codex tự kiểm tra nghĩa, bổ sung imagePrompt bị thiếu, tạo ảnh AI cho từng từ còn thiếu, xem lại và tối ưu WebP. Nếu có sẵn ảnh đạt yêu cầu, Codex giữ nguyên. Khi hết hạn mức, Codex lưu phần đã làm và báo các ID còn thiếu. Nhập cục bộ trong trình duyệt vẫn dùng emoji nếu chưa có tệp ảnh. Dùng [image-manifest.json](../assets/vocabulary/image-manifest.json) để tìm các mục `missing`. Ghép chỉ dẫn chung trong `style` với nội dung `prompt` của từng mục khi tạo ảnh. Không cần tải danh sách này để học.
 
 Người tích hợp đưa ảnh vào đường dẫn `file` tương ứng, cập nhật `image` và `imageAlt` của đúng từ. Đối chiếu từng ảnh với ngữ cảnh, kiểm tra các tệp thay đổi rồi chạy `python vocabulary_images.py --write` để kiểm tra ảnh và cập nhật danh sách. Dùng `python vocabulary_images.py` để phát hiện danh sách cũ, tệp thiếu, sai ID, sai định dạng, kích thước, dung lượng, ảnh trùng hoặc ảnh chưa liên kết. Chạy `python -m unittest -v test_images test_pages` trước khi đưa lên Preview. Người học trên GitHub Pages không cần cài đặt công cụ này.
 

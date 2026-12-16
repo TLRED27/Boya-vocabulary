@@ -1068,12 +1068,11 @@ class Pages(unittest.TestCase):
     def test_picture_modes(self):
         t = self.t
         t.wait_for_selector(".vocabPicture:enabled")
-        self.assertEqual(
-            t.evaluate(
-                "performance.getEntriesByType('resource').filter(x=>x.name.endsWith('.webp')).length"
-            ),
-            1,
+        loaded = t.evaluate(
+            "performance.getEntriesByType('resource').filter(x=>x.name.endsWith('.webp')).map(x=>x.name)"
         )
+        self.assertTrue(0 < len(loaded) < 26)
+        self.assertTrue(all("/lesson-01/" in url for url in loaded))
         for width in (430, 1440):
             t.set_viewport_size(dict(width=width, height=932))
             t.click("#theme")
@@ -1082,25 +1081,41 @@ class Pages(unittest.TestCase):
                 card = t.locator(".vocabPicture").first
                 card.scroll_into_view_if_needed()
                 t.wait_for_selector(".vocabPicture:enabled")
-                self.assertEqual(
-                    t.locator(".vocabPicture img").get_attribute("loading"), "lazy"
-                )
+                expected = t.evaluate("current().words.map(w=>w.image)")
+                self.assertEqual(len(expected), (26, 30, 34)[lesson - 1])
+                pictures = t.locator(".vocabPicture img")
+                self.assertEqual(pictures.count(), len(expected))
+                for i, path in enumerate(expected):
+                    picture = pictures.nth(i)
+                    picture.scroll_into_view_if_needed()
+                    t.wait_for_function("img=>!!img.src", arg=picture.element_handle())
+                    self.assertEqual(picture.get_attribute("loading"), "lazy")
+                    self.assertTrue(
+                        picture.evaluate(
+                            """async (img,path)=>{
+                        await img.decode();
+                        return img.src.endsWith('/'+path) && img.naturalWidth===640 && img.naturalHeight===360
+                    }""",
+                            path,
+                        )
+                    )
                 self.assertEqual(t.evaluate("document.body.scrollWidth"), width)
                 card.click()
                 self.assertTrue(t.is_visible("#pictureViewer"))
                 self.assertEqual(
                     t.inner_text("#pictureViewer figcaption"),
-                    t.locator(".vocabPicture img").get_attribute("alt"),
+                    pictures.first.get_attribute("alt"),
                 )
                 t.click("#pictureViewer button")
-                self.assertTrue(t.locator(".vocabEmoji:visible").count() > 0)
+                self.assertEqual(t.locator(".vocabEmoji:visible").count(), 0)
         for mode in ("emoji", "none", "pictures"):
             t.select_option("#visualMode", mode)
             t.reload()
             t.evaluate("studioReady")
             self.assertEqual(t.input_value("#visualMode"), mode)
             self.assertEqual(
-                t.locator(".vocabPicture").count(), int(mode == "pictures")
+                t.locator(".vocabPicture").count(),
+                t.evaluate("current().words.length") if mode == "pictures" else 0,
             )
             if mode == "none":
                 self.assertFalse(t.locator(".vocabEmoji").count())
@@ -1119,6 +1134,11 @@ class Pages(unittest.TestCase):
         )
         t.reload()
         t.evaluate("studioReady")
+        for icon in t.locator("#vocabListContainer .vocabEmoji").element_handles():
+            icon.evaluate("el=>el.parentElement.scrollIntoView()")
+            t.wait_for_function(
+                "el=>el.classList.contains('pictureFallback')", arg=icon
+            )
         t.wait_for_function("!document.querySelector('.vocabPicture')")
         self.assertEqual(t.locator("#vocabListContainer img").count(), 0)
         self.assertEqual(t.locator(".vocabEmoji:visible").count(), 26)
