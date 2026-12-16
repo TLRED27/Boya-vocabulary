@@ -33,9 +33,10 @@ class Pages(unittest.TestCase):
             "practice.js",
             "speech.js",
             "speaking.js",
+            "illustrations.js",
         ]:
             shutil.copy(f, self.root / f)
-        for folder in ["data", "schemas", "templates"]:
+        for folder in ["data", "schemas", "templates", "assets"]:
             shutil.copytree(folder, self.root / folder)
         server = http.server.ThreadingHTTPServer(
             ("127.0.0.1", 0), functools.partial(StaticHandler, directory=directory.name)
@@ -1063,3 +1064,114 @@ class Pages(unittest.TestCase):
           const copy={...current(),dialogues:undefined};speaking.open(copy);
         }""")
         self.assertIn("chưa có nội dung", t.inner_text("#exerciseContainer"))
+
+    def test_picture_modes(self):
+        t = self.t
+        t.wait_for_selector(".vocabPicture:enabled")
+        self.assertEqual(
+            t.evaluate(
+                "performance.getEntriesByType('resource').filter(x=>x.name.endsWith('.webp')).length"
+            ),
+            1,
+        )
+        for width in (430, 1440):
+            t.set_viewport_size(dict(width=width, height=932))
+            t.click("#theme")
+            for lesson in (1, 2, 3):
+                t.evaluate("id=>selectLesson(id)", lesson)
+                card = t.locator(".vocabPicture").first
+                card.scroll_into_view_if_needed()
+                t.wait_for_selector(".vocabPicture:enabled")
+                self.assertEqual(
+                    t.locator(".vocabPicture img").get_attribute("loading"), "lazy"
+                )
+                self.assertEqual(t.evaluate("document.body.scrollWidth"), width)
+                card.click()
+                self.assertTrue(t.is_visible("#pictureViewer"))
+                self.assertEqual(
+                    t.inner_text("#pictureViewer figcaption"),
+                    t.locator(".vocabPicture img").get_attribute("alt"),
+                )
+                t.click("#pictureViewer button")
+                self.assertTrue(t.locator(".vocabEmoji:visible").count() > 0)
+        for mode in ("emoji", "none", "pictures"):
+            t.select_option("#visualMode", mode)
+            t.reload()
+            t.evaluate("studioReady")
+            self.assertEqual(t.input_value("#visualMode"), mode)
+            self.assertEqual(
+                t.locator(".vocabPicture").count(), int(mode == "pictures")
+            )
+            if mode == "none":
+                self.assertFalse(t.locator(".vocabEmoji").count())
+        t.evaluate("switchMode('practice');setExerciseType('translation')")
+        self.assertEqual(t.locator("#practiceView img").count(), 0)
+        t.evaluate("setExerciseType('speaking')")
+        self.assertEqual(t.locator("#practiceView img").count(), 0)
+
+    def test_picture_error(self):
+        t = self.t
+        t.route(
+            "**/*.webp",
+            lambda route: route.fulfill(
+                status=200, content_type="image/webp", body=b"invalid"
+            ),
+        )
+        t.reload()
+        t.evaluate("studioReady")
+        t.wait_for_function("!document.querySelector('.vocabPicture')")
+        self.assertEqual(t.locator("#vocabListContainer img").count(), 0)
+        self.assertEqual(t.locator(".vocabEmoji:visible").count(), 26)
+        t.evaluate("openImportModal()")
+        doc = json.loads(Path("templates/lesson-template.json").read_text())
+        for invalid in (
+            "https://example.org/x.webp",
+            "assets/vocabulary/lesson-01/other.webp",
+            "assets/vocabulary/lesson-02/sample-01-w001.webp",
+            "data:image/webp;base64,AAAA",
+        ):
+            doc["words"][0].update(image=invalid, imageAlt="Thử ảnh")
+            t.fill("#rawVocabInput", json.dumps(doc))
+            t.click('[onclick="processImportedLesson()"]')
+            self.assertTrue(t.is_visible("#importModal"))
+            self.assertEqual(t.evaluate("lessons.length"), 3)
+
+    def test_picture_pack(self):
+        t = self.t
+        doc = json.loads(Path("templates/lesson-template.json").read_text())
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", json.dumps(doc))
+        t.click("#pictureImport summary")
+        word = doc["words"][0]
+        # Use one existing asset as a local test fixture only.
+        sample = next(Path("assets/vocabulary").glob("lesson-01/*.webp")).read_bytes()
+        f = dict(name=word["id"] + ".webp", mimeType="image/webp", buffer=sample)
+        for files in [
+            [dict(f, name="unknown.webp")],
+            [dict(f, buffer=b"invalid")],
+            [f, f],
+            [dict(f, buffer=b"x" * 80001)],
+        ]:
+            t.set_input_files("#pictureFiles", files)
+            t.wait_for_function(
+                "document.getElementById('pictureReview').textContent.includes('Chọn lại')"
+            )
+            t.click('[onclick="processImportedLesson()"]')
+            self.assertEqual(t.evaluate("lessons.length"), 3)
+        t.set_input_files("#pictureFiles", [f])
+        t.check("#pictureReview input[type=checkbox]")
+        t.click('[onclick="processImportedLesson()"]')
+        t.wait_for_selector("#importModal", state="hidden")
+        for _ in range(2):
+            t.evaluate("selectLesson(lessons.at(-1).id)")
+            t.wait_for_selector(".vocabPicture:enabled")
+            self.assertTrue(
+                t.locator(".vocabPicture img").get_attribute("src").startswith("blob:")
+            )
+            self.assertEqual(
+                t.evaluate("current().words[0].image"),
+                "assets/vocabulary/lesson-01/" + f["name"],
+            )
+            self.assertFalse(t.evaluate("localStorage.getItem(KEY).includes('base64')"))
+            t.reload()
+            t.evaluate("studioReady")

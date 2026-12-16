@@ -30,6 +30,19 @@ def capabilities():
     return {"backend": bool(TOKEN), "ai": bool(TOKEN and os.getenv("OPENAI_API_KEY"))}
 
 
+@app.get("/assets/vocabulary/{folder}/{name}")
+def word_picture(folder: str, name: str):
+    path = ROOT / "assets" / "vocabulary" / folder / name
+    if (
+        not re.fullmatch(r"lesson-[0-9]{2,}", folder)
+        or not re.fullmatch(r"[a-z][a-z0-9_-]{1,79}\.webp", name)
+        or not path.is_file()
+        or path.resolve() != path
+    ):
+        return JSONResponse({}, 404)
+    return FileResponse(path, media_type="image/webp")
+
+
 @app.get("/{folder}/{name}")
 def lesson_asset(folder: str, name: str):
     if (
@@ -50,6 +63,7 @@ def asset(name: str = "index.html"):
         "practice.js",
         "speech.js",
         "speaking.js",
+        "illustrations.js",
         "catalog.js",
         "studio.css",
         "tailwind.css",

@@ -12,6 +12,7 @@ FILES = (
     "practice.js",
     "speech.js",
     "speaking.js",
+    "illustrations.js",
     "studio.js",
     "schemas/lesson.schema.json",
     "templates/lesson-template.json",
@@ -28,11 +29,23 @@ def build(destination):
         if not re.fullmatch(r"lesson-[0-9]+\.json", item["file"]):
             raise ValueError(item["file"])
         files.append("data/" + item["file"])
+        lesson = json.loads(Path(files[-1]).read_text(encoding="utf8"))
+        for word in lesson["words"]:
+            if word.get("image"):
+                name = f"assets/vocabulary/lesson-{lesson['source']['lesson']:02}/{word['id']}.webp"
+                if name != word["image"] or not re.fullmatch(
+                    r"[a-z][a-z0-9_-]{1,79}", word["id"]
+                ):
+                    raise ValueError(word["id"])
+                files.append(name)
     with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
         for name in files:
             path = Path(name)
             if path.resolve() != Path.cwd() / name:
                 raise ValueError(name)
+            if name.endswith(".webp"):
+                archive.write(path, name)
+                continue
             text = path.read_text(encoding="utf8")
             if name in ("index.html", "studio.js"):
                 for key in ("boya_custom_lessons_v1", "boya_studio_v2", "boya_dark"):

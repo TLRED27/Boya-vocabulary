@@ -1,0 +1,824 @@
+{
+  "style": "Minh họa biên tập 2D hiện đại, bố cục ngang 16:9, trọng tâm rõ ở kích thước nhỏ. Ánh sáng ấm, xanh cổ vịt và sắc đỏ san hô, nét bo mềm, vân giấy nhẹ. Không chữ, số, logo hay watermark. Xuất WebP 640 × 360, mục tiêu 30–80 KB.",
+  "items": [
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w001",
+      "word": "商场",
+      "meaning": "trung tâm thương mại, cửa hàng bách hóa",
+      "file": "assets/vocabulary/lesson-01/boya-01-w001.webp",
+      "prompt": "Hai người bạn xách túi mua sắm đi giữa trung tâm thương mại có thang cuốn và cửa hàng quần áo.",
+      "status": "ready",
+      "bytes": 69400,
+      "alt": "Hai người bạn xách túi mua sắm đi giữa trung tâm thương mại có thang cuốn và cửa hàng quần áo.",
+      "sha256": "4737eae62e892be5fe0a61dcd6b840e9e566fc5eeb1809bf826b5b1b9907f702"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w002",
+      "word": "吃素",
+      "meaning": "ăn chay",
+      "file": "assets/vocabulary/lesson-01/boya-01-w002.webp",
+      "prompt": "Một cô gái chọn đậu phụ và rau xanh cho khay cơm, bỏ qua quầy thịt nướng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w003",
+      "word": "不仅",
+      "meaning": "không những, không chỉ",
+      "file": "assets/vocabulary/lesson-01/boya-01-w003.webp",
+      "prompt": "Một sinh viên vừa giành cúp chạy vừa được trao huy chương âm nhạc, hai thành tích nổi bật cùng lúc.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w004",
+      "word": "素菜",
+      "meaning": "món chay, món rau",
+      "file": "assets/vocabulary/lesson-01/boya-01-w004.webp",
+      "prompt": "Đĩa cải thìa xào nấm hương và cà rốt trên bàn ăn, hoàn toàn không có thịt.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w005",
+      "word": "做法",
+      "meaning": "cách làm, cách chế biến",
+      "file": "assets/vocabulary/lesson-01/boya-01-w005.webp",
+      "prompt": "Ba bước chế biến cùng một quả cà tím, từ thái lát đến áp chảo rồi bày ra đĩa.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w006",
+      "word": "茄子",
+      "meaning": "cà tím",
+      "file": "assets/vocabulary/lesson-01/boya-01-w006.webp",
+      "prompt": "Giỏ cà tím dài màu tím bóng còn cuống xanh trên sạp chợ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w007",
+      "word": "一连",
+      "meaning": "liền một mạch, liên tục",
+      "file": "assets/vocabulary/lesson-01/boya-01-w007.webp",
+      "prompt": "Ba khung liên tiếp cùng một người chạy bộ dưới ba buổi bình minh nối nhau.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w008",
+      "word": "空儿",
+      "meaning": "thời gian rảnh rỗi",
+      "file": "assets/vocabulary/lesson-01/boya-01-w008.webp",
+      "prompt": "Nhân viên đặt bút xuống giữa buổi làm, tranh thủ uống trà bên cửa sổ lúc rảnh.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w009",
+      "word": "恢复",
+      "meaning": "hồi phục, khôi phục",
+      "file": "assets/vocabulary/lesson-01/boya-01-w009.webp",
+      "prompt": "Người vừa bình phục vui vẻ tự đi lại trong vườn, đôi nạng đã đặt sang bên.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w010",
+      "word": "血压",
+      "meaning": "huyết áp",
+      "file": "assets/vocabulary/lesson-01/boya-01-w010.webp",
+      "prompt": "Y tá đo huyết áp bằng vòng bít quấn cánh tay và đồng hồ kim không có chữ số.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w011",
+      "word": "结婚",
+      "meaning": "kết hôn, cưới",
+      "file": "assets/vocabulary/lesson-01/boya-01-w011.webp",
+      "prompt": "Đôi uyên ương trao nhẫn trong lễ cưới bên cổng hoa.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w012",
+      "word": "老板",
+      "meaning": "ông chủ, sếp",
+      "file": "assets/vocabulary/lesson-01/boya-01-w012.webp",
+      "prompt": "Chủ quán đeo tạp dề giao chìa khóa và phân công nhân viên trước giờ mở cửa.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w013",
+      "word": "吵架",
+      "meaning": "cãi nhau",
+      "file": "assets/vocabulary/lesson-01/boya-01-w013.webp",
+      "prompt": "Hai bạn cùng phòng cau mày tranh cãi, chỉ tay về phía chồng bát đĩa chưa rửa.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w014",
+      "word": "生气",
+      "meaning": "tức giận, giận dỗi",
+      "file": "assets/vocabulary/lesson-01/boya-01-w014.webp",
+      "prompt": "Cận cảnh một người khoanh tay, má đỏ và nhíu mày vì tức giận khi thấy cốc yêu thích bị vỡ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w015",
+      "word": "公司",
+      "meaning": "công ty",
+      "file": "assets/vocabulary/lesson-01/boya-01-w015.webp",
+      "prompt": "Một nhóm nhân viên họp trong phòng kính tại trụ sở công ty có nhiều bàn làm việc.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w016",
+      "word": "份",
+      "meaning": "phần, bản, suất (dùng cho công việc, quà, báo)",
+      "file": "assets/vocabulary/lesson-01/boya-01-w016.webp",
+      "prompt": "Nhân viên căng tin chia thức ăn thành ba suất giống nhau trên ba khay riêng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w017",
+      "word": "担心",
+      "meaning": "lo lắng",
+      "file": "assets/vocabulary/lesson-01/boya-01-w017.webp",
+      "prompt": "Người mẹ lo lắng nhìn đồng hồ và nhìn ra ngoài cửa sổ khi trời tối mưa to.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w018",
+      "word": "电脑",
+      "meaning": "máy vi tính",
+      "file": "assets/vocabulary/lesson-01/boya-01-w018.webp",
+      "prompt": "Máy tính để bàn với màn hình nền phong cảnh, bàn phím và chuột trên bàn học.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w019",
+      "word": "回复",
+      "meaning": "trả lời, hồi âm (thư, tin nhắn, đơn)",
+      "file": "assets/vocabulary/lesson-01/boya-01-w019.webp",
+      "prompt": "Cô gái vừa nhận thư trên điện thoại và gõ lời hồi đáp, hai bong bóng trống hướng ngược nhau.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w020",
+      "word": "发",
+      "meaning": "gửi (thư, tin nhắn, ảnh)",
+      "file": "assets/vocabulary/lesson-01/boya-01-w020.webp",
+      "prompt": "Một người nhấn nút gửi hình máy bay giấy, ảnh gia đình chuyển từ điện thoại này sang điện thoại kia.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w021",
+      "word": "肯定",
+      "meaning": "chắc chắn, khẳng định",
+      "file": "assets/vocabulary/lesson-01/boya-01-w021.webp",
+      "prompt": "Người bạn tự tin chỉ vào bầu trời phủ mây đen và đưa ô cho bạn sắp ra ngoài.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w022",
+      "word": "猜",
+      "meaning": "đoán",
+      "file": "assets/vocabulary/lesson-01/boya-01-w022.webp",
+      "prompt": "Một người giấu món quà sau lưng, người kia nghiêng đầu suy đoán với vẻ tò mò.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w023",
+      "word": "记得",
+      "meaning": "nhớ (còn nhớ)",
+      "file": "assets/vocabulary/lesson-01/boya-01-w023.webp",
+      "prompt": "Cô gái sắp ra khỏi cửa chợt nhớ và quay lại lấy chìa khóa treo bên cửa.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w024",
+      "word": "毕业",
+      "meaning": "tốt nghiệp",
+      "file": "assets/vocabulary/lesson-01/boya-01-w024.webp",
+      "prompt": "Nhóm sinh viên mặc lễ phục tốt nghiệp tung mũ, cầm ống bằng trên sân trường.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w025",
+      "word": "设计",
+      "meaning": "thiết kế",
+      "file": "assets/vocabulary/lesson-01/boya-01-w025.webp",
+      "prompt": "Nhà thiết kế phác thảo chiếc váy bằng bút chì bên mẫu vải và ma nơ canh.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-01",
+      "id": "boya-01-w026",
+      "word": "瘦",
+      "meaning": "gầy, ốm",
+      "file": "assets/vocabulary/lesson-01/boya-01-w026.webp",
+      "prompt": "Một thanh niên có vóc dáng gầy tự nhiên thử chiếc áo rộng trước gương.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w001",
+      "word": "头",
+      "meaning": "đầu tiên",
+      "file": "assets/vocabulary/lesson-02/boya-02-w001.webp",
+      "prompt": "Một sinh viên kéo vali qua cổng ký túc xá lần đầu, cầm chìa khóa mới và bản đồ trống.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w002",
+      "word": "入学",
+      "meaning": "nhập học",
+      "file": "assets/vocabulary/lesson-02/boya-02-w002.webp",
+      "prompt": "Tân sinh viên đeo ba lô được thầy cô chào đón tại bàn nhập học trong sân trường.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w003",
+      "word": "手续",
+      "meaning": "thủ tục",
+      "file": "assets/vocabulary/lesson-02/boya-02-w003.webp",
+      "prompt": "Sinh viên lần lượt nộp hồ sơ, nhận dấu xác nhận rồi lấy thẻ tại quầy hành chính.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w004",
+      "word": "痛苦",
+      "meaning": "đau khổ",
+      "file": "assets/vocabulary/lesson-02/boya-02-w004.webp",
+      "prompt": "Một người đau khổ cúi mặt ôm bức ảnh cũ, bạn thân ngồi cạnh an ủi.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w005",
+      "word": "预习",
+      "meaning": "xem trước bài",
+      "file": "assets/vocabulary/lesson-02/boya-02-w005.webp",
+      "prompt": "Tối trước buổi học, sinh viên mở bài mới có hình minh họa và chuẩn bị sách vở cho sáng mai.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w006",
+      "word": "锻炼",
+      "meaning": "rèn luyện",
+      "file": "assets/vocabulary/lesson-02/boya-02-w006.webp",
+      "prompt": "Một thanh niên chạy bộ trên đường ven sông trong công viên lúc bình minh, phía sau có hai người cùng tập.",
+      "status": "ready",
+      "bytes": 67818,
+      "alt": "Một thanh niên chạy bộ trên đường ven sông trong công viên lúc bình minh, phía sau có hai người cùng tập.",
+      "sha256": "aef0dd4966c4be638322ae3c1d145a6c039a846b4c7149e24992d97a2ed01616"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w007",
+      "word": "收获",
+      "meaning": "điều thu nhận được",
+      "file": "assets/vocabulary/lesson-02/boya-02-w007.webp",
+      "prompt": "Sau buổi học làm gốm, học viên tự hào nâng chiếc bát đầu tiên tự làm cạnh bàn xoay.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w008",
+      "word": "首先",
+      "meaning": "trước tiên",
+      "file": "assets/vocabulary/lesson-02/boya-02-w008.webp",
+      "prompt": "Đầu bếp giơ một ngón tay nhắc học viên rửa tay trước khi bắt đầu nấu ăn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w009",
+      "word": "准确",
+      "meaning": "chính xác",
+      "file": "assets/vocabulary/lesson-02/boya-02-w009.webp",
+      "prompt": "Mũi tên ghim chính giữa hồng tâm trên bia tròn nhiều màu không có chữ số.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w010",
+      "word": "明白",
+      "meaning": "hiểu rõ",
+      "file": "assets/vocabulary/lesson-02/boya-02-w010.webp",
+      "prompt": "Học sinh chợt hiểu cách ghép hình khi bạn chỉ đúng vị trí, nét mặt bừng sáng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w011",
+      "word": "题",
+      "meaning": "đề, câu hỏi",
+      "file": "assets/vocabulary/lesson-02/boya-02-w011.webp",
+      "prompt": "Học sinh suy nghĩ trước bài toán hình học minh họa bằng hình khối và một ô còn trống.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w012",
+      "word": "尤其",
+      "meaning": "đặc biệt là",
+      "file": "assets/vocabulary/lesson-02/boya-02-w012.webp",
+      "prompt": "Giữa nhiều loại trái cây, cô gái vui vẻ chọn riêng quả xoài yêu thích, các quả khác lùi về hậu cảnh.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w013",
+      "word": "填",
+      "meaning": "điền, lấp",
+      "file": "assets/vocabulary/lesson-02/boya-02-w013.webp",
+      "prompt": "Bàn tay cầm bút điền vào ô trống của biểu mẫu chỉ có các dòng kẻ và ô vuông.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w014",
+      "word": "阅读",
+      "meaning": "đọc",
+      "file": "assets/vocabulary/lesson-02/boya-02-w014.webp",
+      "prompt": "Sinh viên chăm chú đọc sách dày trong góc thư viện yên tĩnh, bìa sách hướng ra ngoài.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w015",
+      "word": "老（是）",
+      "meaning": "cứ, luôn luôn",
+      "file": "assets/vocabulary/lesson-02/boya-02-w015.webp",
+      "prompt": "Ba buổi sáng khác nhau, cùng một sinh viên luôn chạy tới khi xe buýt vừa rời bến.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w016",
+      "word": "不少",
+      "meaning": "khá nhiều",
+      "file": "assets/vocabulary/lesson-02/boya-02-w016.webp",
+      "prompt": "Sinh viên ngạc nhiên nhìn khá nhiều sách vừa mượn xếp thành nhiều chồng trên bàn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w017",
+      "word": "同时",
+      "meaning": "đồng thời",
+      "file": "assets/vocabulary/lesson-02/boya-02-w017.webp",
+      "prompt": "Hai vận động viên chạm dải băng đích đúng cùng một thời điểm.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w018",
+      "word": "熟悉",
+      "meaning": "quen thuộc, biết rõ",
+      "file": "assets/vocabulary/lesson-02/boya-02-w018.webp",
+      "prompt": "Cư dân quen đường tự tin chỉ lối tắt trong ngõ nhỏ cho du khách đang xem bản đồ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w019",
+      "word": "环境",
+      "meaning": "môi trường",
+      "file": "assets/vocabulary/lesson-02/boya-02-w019.webp",
+      "prompt": "Không gian sống quanh ký túc xá với cây xanh, sân tập, lối đi và hồ nước sạch.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w020",
+      "word": "适应",
+      "meaning": "thích nghi",
+      "file": "assets/vocabulary/lesson-02/boya-02-w020.webp",
+      "prompt": "Sinh viên mới ban đầu bỡ ngỡ, sau đó vui vẻ dùng đũa thành thạo cùng bạn trong nhà ăn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w021",
+      "word": "想象",
+      "meaning": "tưởng tượng",
+      "file": "assets/vocabulary/lesson-02/boya-02-w021.webp",
+      "prompt": "Một em nhỏ nhìn hộp bìa, trong bong bóng tưởng tượng chiếc hộp biến thành tàu vũ trụ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w022",
+      "word": "网",
+      "meaning": "lưới, mạng",
+      "file": "assets/vocabulary/lesson-02/boya-02-w022.webp",
+      "prompt": "Một ngư dân tung lưới mắt cáo rộng trên mặt hồ, đường lưới hiện rõ dưới nắng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w023",
+      "word": "交通",
+      "meaning": "giao thông",
+      "file": "assets/vocabulary/lesson-02/boya-02-w023.webp",
+      "prompt": "Ngã tư đông đúc có xe buýt, ô tô, xe đạp và người qua đường theo đèn giao thông.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w024",
+      "word": "逛",
+      "meaning": "đi dạo, đi xem",
+      "file": "assets/vocabulary/lesson-02/boya-02-w024.webp",
+      "prompt": "Hai người bạn thong thả dạo qua các gian hàng ngoài trời, dừng ngắm đồ thủ công.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w025",
+      "word": "例如",
+      "meaning": "ví dụ như",
+      "file": "assets/vocabulary/lesson-02/boya-02-w025.webp",
+      "prompt": "Giáo viên giới thiệu nhóm nhạc cụ rồi nhấc một chiếc đàn nhỏ làm ví dụ cho cả lớp.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w026",
+      "word": "砍价",
+      "meaning": "mặc cả",
+      "file": "assets/vocabulary/lesson-02/boya-02-w026.webp",
+      "prompt": "Người mua và người bán ở chợ mỉm cười, ra hiệu bằng ngón tay để thương lượng giá chiếc túi.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w027",
+      "word": "国际",
+      "meaning": "quốc tế",
+      "file": "assets/vocabulary/lesson-02/boya-02-w027.webp",
+      "prompt": "Sinh viên từ nhiều quốc gia cùng trao đổi quanh quả địa cầu trong phòng hội thảo.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w028",
+      "word": "必要",
+      "meaning": "cần thiết",
+      "file": "assets/vocabulary/lesson-02/boya-02-w028.webp",
+      "prompt": "Người đi xe đạp dừng lại đội mũ bảo hiểm trước khi lên đường, làm nổi bật bước cần thiết.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w029",
+      "word": "交流",
+      "meaning": "giao lưu, trao đổi",
+      "file": "assets/vocabulary/lesson-02/boya-02-w029.webp",
+      "prompt": "Hai sinh viên trao đổi ý tưởng qua lại, cùng chỉ vào mô hình và lắng nghe nhau.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-02",
+      "id": "boya-02-w030",
+      "word": "……通",
+      "meaning": "người am hiểu",
+      "file": "assets/vocabulary/lesson-02/boya-02-w030.webp",
+      "prompt": "Một chuyên gia máy tính giải thích bo mạch cho nhóm bạn đang chăm chú lắng nghe.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w001",
+      "word": "如果",
+      "meaning": "nếu, nếu như",
+      "file": "assets/vocabulary/lesson-03/boya-03-w001.webp",
+      "prompt": "Một người cân nhắc kế hoạch cuối tuần, hai viễn cảnh trời mưa thì ở nhà và trời nắng thì đi dã ngoại.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w002",
+      "word": "告诉",
+      "meaning": "nói cho biết, báo cho",
+      "file": "assets/vocabulary/lesson-03/boya-03-w002.webp",
+      "prompt": "Sinh viên chỉ vị trí phòng học trên sơ đồ đơn giản và nói cho bạn mới biết đường.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w003",
+      "word": "聊天儿",
+      "meaning": "trò chuyện, tán gẫu",
+      "file": "assets/vocabulary/lesson-03/boya-03-w003.webp",
+      "prompt": "Hai người bạn ngồi thư giãn bên tách trà, vui vẻ trò chuyện trong quán nhỏ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w004",
+      "word": "课堂",
+      "meaning": "lớp học, giờ học trên lớp",
+      "file": "assets/vocabulary/lesson-03/boya-03-w004.webp",
+      "prompt": "Giảng viên và học sinh cùng thảo luận trong giờ học, một bạn giơ tay phát biểu.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w005",
+      "word": "动作",
+      "meaning": "động tác, cử động",
+      "file": "assets/vocabulary/lesson-03/boya-03-w005.webp",
+      "prompt": "Huấn luyện viên làm mẫu động tác giơ tay và nghiêng người cho học viên bắt chước.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w006",
+      "word": "重复",
+      "meaning": "lặp lại, trùng lặp",
+      "file": "assets/vocabulary/lesson-03/boya-03-w006.webp",
+      "prompt": "Giáo viên làm lại cùng một động tác vỗ tay để học sinh quan sát lần nữa, hai khung nối tiếp.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w007",
+      "word": "急",
+      "meaning": "vội, sốt ruột, lo lắng",
+      "file": "assets/vocabulary/lesson-03/boya-03-w007.webp",
+      "prompt": "Người đi tàu hớt hải kéo vali, vừa chạy vừa nhìn đồng hồ khi cửa tàu sắp đóng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w008",
+      "word": "直",
+      "meaning": "thẳng, liên tục, cứ mãi",
+      "file": "assets/vocabulary/lesson-03/boya-03-w008.webp",
+      "prompt": "Người đi bộ tiếp tục đi thẳng trên con đường dài qua ngã rẽ, hàng cây dẫn mắt về phía trước.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w009",
+      "word": "摸",
+      "meaning": "sờ, chạm, lần tìm bằng tay",
+      "file": "assets/vocabulary/lesson-03/boya-03-w009.webp",
+      "prompt": "Bàn tay nhẹ nhàng chạm vào lớp lông mềm của mèo đang lim dim.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w010",
+      "word": "肚",
+      "meaning": "dạ dày động vật dùng làm thực phẩm",
+      "file": "assets/vocabulary/lesson-03/boya-03-w010.webp",
+      "prompt": "Đĩa dạ dày lợn đã làm sạch, thái thành những dải dày màu ngà cạnh gừng và hành.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w011",
+      "word": "解释",
+      "meaning": "giải thích",
+      "file": "assets/vocabulary/lesson-03/boya-03-w011.webp",
+      "prompt": "Giáo viên dùng mô hình quả địa cầu và đèn để giải thích ngày đêm cho học sinh.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w012",
+      "word": "替",
+      "meaning": "thay, giúp, thay mặt cho",
+      "file": "assets/vocabulary/lesson-03/boya-03-w012.webp",
+      "prompt": "Đồng nghiệp bị bó bột tay ngồi nghỉ, người bạn làm thay phần đóng gói hàng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w013",
+      "word": "炒",
+      "meaning": "xào, rang",
+      "file": "assets/vocabulary/lesson-03/boya-03-w013.webp",
+      "prompt": "Đầu bếp đảo rau nhanh bằng xẻng trong chảo sâu đang bốc hơi trên bếp nóng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w014",
+      "word": "几乎",
+      "meaning": "gần như, hầu như",
+      "file": "assets/vocabulary/lesson-03/boya-03-w014.webp",
+      "prompt": "Lọ thủy tinh gần đầy những viên bi màu, chỉ còn một khoảng trống rất nhỏ sát nắp.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w015",
+      "word": "有用",
+      "meaning": "hữu ích, có tác dụng",
+      "file": "assets/vocabulary/lesson-03/boya-03-w015.webp",
+      "prompt": "Người đi bộ đường dài dùng chiếc la bàn nhỏ tìm được hướng đi ở ngã ba trong rừng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w016",
+      "word": "肝",
+      "meaning": "gan",
+      "file": "assets/vocabulary/lesson-03/boya-03-w016.webp",
+      "prompt": "Đĩa gan lợn thái lát mỏng màu nâu đỏ trên bàn bếp cạnh hành tây và ớt xanh.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w017",
+      "word": "下水",
+      "meaning": "lòng, nội tạng động vật làm thực phẩm",
+      "file": "assets/vocabulary/lesson-03/boya-03-w017.webp",
+      "prompt": "Khay nguyên liệu nhà bếp chia ngăn đựng gan, dạ dày và lòng lợn đã sơ chế sạch.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w018",
+      "word": "感激",
+      "meaning": "biết ơn, cảm kích",
+      "file": "assets/vocabulary/lesson-03/boya-03-w018.webp",
+      "prompt": "Một sinh viên cúi nhẹ người, hai tay nhận lại chiếc ví bị mất với vẻ biết ơn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w019",
+      "word": "帮忙",
+      "meaning": "giúp đỡ, giúp một tay",
+      "file": "assets/vocabulary/lesson-03/boya-03-w019.webp",
+      "prompt": "Một người bạn đỡ đầu kia của thùng sách nặng để cùng khiêng lên cầu thang.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w020",
+      "word": "普通话",
+      "meaning": "tiếng Phổ thông Trung Quốc",
+      "file": "assets/vocabulary/lesson-03/boya-03-w020.webp",
+      "prompt": "Sinh viên đeo tai nghe luyện nói tiếng Phổ thông theo giáo viên trong phòng học ngôn ngữ.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w021",
+      "word": "标准",
+      "meaning": "chuẩn, tiêu chuẩn",
+      "file": "assets/vocabulary/lesson-03/boya-03-w021.webp",
+      "prompt": "Thợ may đối chiếu hai mảnh vải với khuôn chuẩn, các cạnh trùng khít hoàn toàn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w022",
+      "word": "曾经",
+      "meaning": "đã từng",
+      "file": "assets/vocabulary/lesson-03/boya-03-w022.webp",
+      "prompt": "Người lớn xem ảnh cũ của chính mình thời còn là cầu thủ ở sân bóng trường.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w023",
+      "word": "对话",
+      "meaning": "đối thoại, cuộc hội thoại",
+      "file": "assets/vocabulary/lesson-03/boya-03-w023.webp",
+      "prompt": "Hai bạn diễn đối diện nhau trên sân khấu lớp học, lần lượt nói và lắng nghe.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w024",
+      "word": "好",
+      "meaning": "ham, thích (làm việc gì)",
+      "file": "assets/vocabulary/lesson-03/boya-03-w024.webp",
+      "prompt": "Sinh viên ham học chăm chú tìm thêm sách sau giờ học, trên bàn có nhiều tài liệu tự học.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w025",
+      "word": "由于",
+      "meaning": "do, bởi vì, do nguyên nhân",
+      "file": "assets/vocabulary/lesson-03/boya-03-w025.webp",
+      "prompt": "Mưa lớn làm sân bóng ngập nước, các cầu thủ buộc phải thu dọn đồ rời sân.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w026",
+      "word": "流利",
+      "meaning": "lưu loát, trôi chảy",
+      "file": "assets/vocabulary/lesson-03/boya-03-w026.webp",
+      "prompt": "Nữ sinh tự tin kể chuyện liền mạch trước lớp, cử chỉ tự nhiên và người nghe chăm chú.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w027",
+      "word": "足够",
+      "meaning": "đủ, đầy đủ",
+      "file": "assets/vocabulary/lesson-03/boya-03-w027.webp",
+      "prompt": "Chủ nhà đặt vừa đủ một chiếc bát và một đôi đũa cho từng người quanh bàn.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w028",
+      "word": "方言",
+      "meaning": "phương ngữ, tiếng địa phương",
+      "file": "assets/vocabulary/lesson-03/boya-03-w028.webp",
+      "prompt": "Hai người lớn tuổi trò chuyện bằng tiếng địa phương trong chợ quê, khách từ xa cố nghe hiểu.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w029",
+      "word": "东北",
+      "meaning": "phía đông bắc, vùng Đông Bắc Trung Quốc",
+      "file": "assets/vocabulary/lesson-03/boya-03-w029.webp",
+      "prompt": "Bản đồ dáng Trung Quốc giản lược, góc đông bắc được tô nổi bật cạnh cảnh rừng tuyết và làng mùa đông.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w030",
+      "word": "严肃",
+      "meaning": "nghiêm túc, nghiêm nghị",
+      "file": "assets/vocabulary/lesson-03/boya-03-w030.webp",
+      "prompt": "Thầy giáo có nét mặt nghiêm túc trao đổi vấn đề quan trọng với cả lớp đang im lặng.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w031",
+      "word": "主持",
+      "meaning": "chủ trì, dẫn chương trình",
+      "file": "assets/vocabulary/lesson-03/boya-03-w031.webp",
+      "prompt": "Người dẫn chương trình cầm micro trên sân khấu và đưa tay giới thiệu khách mời.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w032",
+      "word": "口音",
+      "meaning": "giọng nói, âm sắc vùng miền",
+      "file": "assets/vocabulary/lesson-03/boya-03-w032.webp",
+      "prompt": "Hai người từ hai vùng cùng nói vào micro, hai dải sóng giọng nói có đường nét khác nhau.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w033",
+      "word": "古老肉",
+      "meaning": "thịt heo xào chua ngọt (tên món)",
+      "file": "assets/vocabulary/lesson-03/boya-03-w033.webp",
+      "prompt": "Đĩa thịt lợn chiên phủ sốt chua ngọt bóng bên các miếng dứa và ớt chuông nhiều màu.",
+      "status": "missing"
+    },
+    {
+      "lessonId": "boya-03",
+      "id": "boya-03-w034",
+      "word": "西红柿炒鸡蛋",
+      "meaning": "trứng xào cà chua",
+      "file": "assets/vocabulary/lesson-03/boya-03-w034.webp",
+      "prompt": "Đĩa trứng vàng xào cà chua đỏ rắc hành lá, bên cạnh là đũa và khăn xanh trên bàn gỗ.",
+      "status": "ready",
+      "bytes": 63888,
+      "alt": "Đĩa trứng vàng xào cà chua đỏ rắc hành lá, bên cạnh là đũa và khăn xanh trên bàn gỗ.",
+      "sha256": "70a10ec343edd840db0658f1ef88e356863ae5617ab0df5e9932e5228216db44"
+    }
+  ]
+}
