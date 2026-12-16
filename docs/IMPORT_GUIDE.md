@@ -46,16 +46,45 @@ Schema kiểm tra cấu trúc. Trình duyệt kiểm tra tiếp tiền tố ID, 
 
 Nếu tệp hoặc danh mục lỗi, trang báo lỗi tải thư viện trước khi ghi vào bộ nhớ. Sửa tệp nguồn, kiểm thử và tải lại, không xóa dữ liệu trình duyệt. Bộ kiểm thử trang tĩnh dành cho người phát triển là `python -m unittest -v test_pages`. Không cần chạy lệnh này để học trên Pages.
 
-## Hình minh họa
+## Hình minh họa từ vựng
 
-Trong JSON dùng một trường tùy chọn như `"emoji": "📔"` trong từng từ. Chọn một emoji theo nghĩa trong bài, không dùng URL ảnh. TXT đặt emoji ở cột thứ bảy, ví dụ `书 | shū | sách | | | | 📚`. Tệp cũ vẫn đọc được. Khi thiếu emoji, ứng dụng tra bảng cũ và một số nghĩa Việt khớp chính xác. Dấu ❔ cho biết cần bổ sung qua **Quản lý bài → chọn từ → Biểu tượng → Lưu từ**.
+Ở bảng từ vựng, chọn **Minh họa → Hình ảnh**, **Emoji** hoặc **Ẩn cả hai**. Nhấn ảnh để phóng to. Khi tự nhẩm bằng cách ẩn Pinyin hoặc nghĩa, thẻ cũng ẩn minh họa. Ảnh chỉ xuất hiện trong bảng từ vựng. Ảnh thiếu hoặc tải lỗi sẽ trở về emoji, kể cả với dữ liệu cũ. TXT đặt emoji ở cột thứ bảy, ví dụ `书 | shū | sách | | | | 📚`.
 
-Trước khi phát hành, Codex cần đối chiếu từng emoji với nghĩa trong bài, bổ sung mục thiếu, kiểm tra hiển thị sáng/tối và giữ nguyên ID khi cập nhật.
+### Chuẩn bị trong ChatGPT Project
+
+Thay các bản cũ của `CHATGPT_PROMPT.md`, `IMPORT_GUIDE.md`, `lesson.schema.json` và `lesson-template.json`. Dùng hướng dẫn cố định cuối tài liệu cho mọi bài mới. Với từng từ, giữ emoji và viết `imagePrompt` tả cảnh cụ thể đúng nghĩa. Khi chưa có tệp ảnh thật, chỉ cần hai trường này. Khi có ảnh, bổ sung `image` và `imageAlt`. Ví dụ phần dữ liệu của mục từ đầu bài 1 như sau.
+
+```json
+{
+  "id": "boya-01-w001",
+  "emoji": "🏬",
+  "imagePrompt": "Hai người bạn xách túi mua sắm đi giữa trung tâm thương mại có thang cuốn và cửa hàng quần áo.",
+  "image": "assets/vocabulary/lesson-01/boya-01-w001.webp",
+  "imageAlt": "Hai người bạn đi mua sắm giữa trung tâm thương mại có thang cuốn."
+}
+```
+
+Mỗi ảnh tĩnh WebP 640 × 360 px, tỷ lệ 16:9, mục tiêu 30–80 KB, tối đa 80.000 byte. Nén từ ảnh gốc, không đổi đuôi PNG hoặc JPEG thành WebP. Thư mục lấy từ `source.lesson` với ít nhất hai chữ số. Tên tệp luôn là ID bất biến của từ cộng `.webp`. Đảo thứ tự từ không làm đổi tên. Không chèn chữ, logo hay watermark. Không dùng URL ngoài, đường dẫn tuyệt đối hay Base64. Soát bằng mắt từng ảnh với nghĩa và cách dùng, đặc biệt từ đa âm và từ trừu tượng.
+
+### Nhập trên trình duyệt
+
+1. Mở **Thêm bài**. Chọn tệp JSON boya-3 hoặc dán nội dung.
+2. Mở **Thêm bộ ảnh WebP sau khi chọn JSON**. Chọn đồng thời các ảnh đã đặt tên theo ID. Không cần chọn đủ ảnh của cả bài.
+3. Kiểm tra ảnh cạnh chữ Hán và nghĩa. Sửa mô tả tiếng Việt để đọc đúng nội dung ảnh. Xem danh sách từ chưa chọn ảnh. Đánh dấu đã đối chiếu khi ảnh thực sự phù hợp.
+4. Lưu bài. Với bài đã tồn tại, xem trước rồi chọn **Cập nhật theo ID**. Khi thay JSON, chọn lại bộ ảnh. Nếu chỉ muốn nhập JSON, bấm **Bỏ chọn ảnh**.
+
+Website lưu tệp ảnh cục bộ trong bộ nhớ đệm của trình duyệt qua HTTPS. Preview tách biệt với bản chính thức. Bản sao lưu JSON và đồng bộ chỉ chứa mô tả và đường dẫn. Hãy giữ các tệp WebP gốc để nhập lại sau khi trình duyệt dọn bộ nhớ hoặc khi đổi thiết bị. Nếu không có ảnh trên thiết bị hoặc máy chủ, ứng dụng dùng emoji.
+
+### Tích hợp hình ảnh vào GitHub
+
+Chỉ cần gửi Codex tệp JSON và yêu cầu thêm bài vào kho. Theo [AGENTS.md](../AGENTS.md), Codex tự kiểm tra nghĩa, bổ sung imagePrompt bị thiếu, tạo ảnh AI cho từng từ còn thiếu, xem lại và tối ưu WebP. Nếu có sẵn ảnh đạt yêu cầu, Codex giữ nguyên. Khi hết hạn mức, Codex lưu phần đã làm và báo các ID còn thiếu. Nhập cục bộ trong trình duyệt vẫn dùng emoji nếu chưa có tệp ảnh. Dùng [image-manifest.json](../assets/vocabulary/image-manifest.json) để tìm các mục `missing`. Ghép chỉ dẫn chung trong `style` với nội dung `prompt` của từng mục khi tạo ảnh. Không cần tải danh sách này để học.
+
+Người tích hợp đưa ảnh vào đường dẫn `file` tương ứng, cập nhật `image` và `imageAlt` của đúng từ. Đối chiếu từng ảnh với ngữ cảnh, kiểm tra các tệp thay đổi rồi chạy `python vocabulary_images.py --write` để kiểm tra ảnh và cập nhật danh sách. Dùng `python vocabulary_images.py` để phát hiện danh sách cũ, tệp thiếu, sai ID, sai định dạng, kích thước, dung lượng, ảnh trùng hoặc ảnh chưa liên kết. Chạy `python -m unittest -v test_images test_pages` trước khi đưa lên Preview. Người học trên GitHub Pages không cần cài đặt công cụ này.
 
 ## Kiểm tra trước khi đề xuất cập nhật website 2.0
 
 - Dùng [mẫu boya-3](../templates/lesson-template.json) để xem hai cách dùng, ngữ cảnh, cụm từ, cấu trúc, từ dễ nhầm, lỗi theo ngữ cảnh, emoji, 11 dạng bài và đáp án thay thế. Mỗi cách dùng có ít nhất hai ví dụ riêng. Các trường tiếng Trung đi cùng Pinyin có dấu và nghĩa Việt.
-- Gửi Codex tệp JSON của riêng bài mới. Đề nghị kiểm tra schema, thứ tự từ theo nguồn, emoji theo nghĩa, mọi bộ ba và ID, nhập thử, xuất lại, kiểm tra phản hồi khi chọn sai và xác nhận tiến độ cũ sau tải lại. Chỉ đưa JSON bài học và danh mục vào thay đổi nội dung. Không gửi bản sao dữ liệu cá nhân làm tệp bài học.
+- Gửi Codex tệp JSON của riêng bài mới. Đề nghị kiểm tra schema, thứ tự từ theo nguồn, emoji theo nghĩa, mọi bộ ba và ID, nhập thử, xuất lại, kiểm tra phản hồi khi chọn sai và xác nhận tiến độ cũ sau tải lại. Kèm WebP, đường dẫn và danh sách ảnh cập nhật nếu đã có ảnh. Không gửi bản sao dữ liệu cá nhân làm tệp bài học.
 - Sau khi 2.0 được hợp nhất, tạo nhánh mới từ main mới nhất cho mỗi đợt bổ sung bài. Duyệt qua Pull Request trước khi cập nhật Pages. [Quy trình phát hành và quay lui](RELEASE_2.0.md).
 
 ### Gợi ý khi dịch Việt → Trung
@@ -72,7 +101,7 @@ Mỗi gợi ý cần đủ chữ Hán, Pinyin có dấu và nghĩa theo câu. Tr
 
 Cập nhật bốn tệp trong ChatGPT Project gồm `CHATGPT_PROMPT.md`, `IMPORT_GUIDE.md`, `lesson.schema.json` và `lesson-template.json`. Thay bản cũ để tránh hướng dẫn mâu thuẫn. Thêm câu sau vào hướng dẫn cố định của Project.
 
-> Khi tôi yêu cầu tạo bài Boya, luôn thực hiện toàn bộ CHATGPT_PROMPT.md với số bài tôi yêu cầu. Xuất boya-3 theo lesson.schema.json và lesson-template.json, gồm cả dialogues với tối thiểu một hội thoại nguyên tác, đúng 20 cặp Ryan và Lucia. Báo cáo riêng mức bao phủ từ vựng trong lời Lucia.
+> Khi tôi yêu cầu tạo bài Boya, luôn thực hiện toàn bộ CHATGPT_PROMPT.md với số bài tôi yêu cầu. Xuất boya-3 theo lesson.schema.json và lesson-template.json, gồm cả dialogues với tối thiểu một hội thoại nguyên tác, đúng 20 cặp Ryan và Lucia. Báo cáo riêng mức bao phủ từ vựng trong lời Lucia. Luôn tạo imagePrompt bằng tiếng Việt và giữ emoji dự phòng cho từng từ. Chỉ thêm image và imageAlt khi có ảnh WebP thật đã đối chiếu ID và ngữ cảnh.
 
 Dữ liệu hội thoại nằm trong chính JSON bài học. Mỗi phần tử của `dialogues` có ID, tên, bối cảnh và danh sách `turns`. Mỗi phần tử của `turns` chứa lời Ryan và phần Lucia. Xem mẫu 20 cặp trong bài về cuốn nhật ký thất lạc. Có thể thêm hội thoại thứ hai với ID mới. Giữ nguyên ID khi chỉnh câu chữ. Nếu thay nội dung hoặc thứ tự vai bằng một câu chuyện khác, cấp ID mới để tách tiến độ.
 
