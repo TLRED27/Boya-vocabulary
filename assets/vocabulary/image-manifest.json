@@ -320,7 +320,10 @@
       "meaning": "đầu tiên",
       "file": "assets/vocabulary/lesson-02/boya-02-w001.webp",
       "prompt": "Một sinh viên kéo vali qua cổng ký túc xá lần đầu, cầm chìa khóa mới và bản đồ trống.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 77942,
+      "alt": "Một sinh viên kéo vali qua cổng ký túc xá lần đầu, cầm chìa khóa mới và bản đồ trống.",
+      "sha256": "0168cedcf5ec42590e8c4d63cac8b40d930d5b72e88c40814cf51dcbd25d8c0a"
     },
     {
       "lessonId": "boya-02",
@@ -329,7 +332,10 @@
       "meaning": "nhập học",
       "file": "assets/vocabulary/lesson-02/boya-02-w002.webp",
       "prompt": "Tân sinh viên đeo ba lô được thầy cô chào đón tại bàn nhập học trong sân trường.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 66020,
+      "alt": "Tân sinh viên đeo ba lô được thầy cô chào đón tại bàn nhập học trong sân trường.",
+      "sha256": "4c910c33317b4d77ee7f9bd802de6dd759988352e5eb5a9364d95b1b5a845206"
     },
     {
       "lessonId": "boya-02",
@@ -338,7 +344,10 @@
       "meaning": "thủ tục",
       "file": "assets/vocabulary/lesson-02/boya-02-w003.webp",
       "prompt": "Sinh viên lần lượt nộp hồ sơ, nhận dấu xác nhận rồi lấy thẻ tại quầy hành chính.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 59802,
+      "alt": "Sinh viên lần lượt nộp hồ sơ, nhận dấu xác nhận rồi lấy thẻ tại quầy hành chính.",
+      "sha256": "668671037874cf1e99b332e8b720bb5d62f0a6340ba2ec18eeed126860748d55"
     },
     {
       "lessonId": "boya-02",
@@ -347,7 +356,10 @@
       "meaning": "đau khổ",
       "file": "assets/vocabulary/lesson-02/boya-02-w004.webp",
       "prompt": "Một người đau khổ cúi mặt ôm bức ảnh cũ, bạn thân ngồi cạnh an ủi.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 64876,
+      "alt": "Một người đau khổ cúi mặt ôm bức ảnh cũ, bạn thân ngồi cạnh an ủi.",
+      "sha256": "bcc1a6c45f8cf124b6aa6c26bc5b7758dfcff7ab9b557cd5e4e8ee04811252bd"
     },
     {
       "lessonId": "boya-02",
@@ -356,7 +368,10 @@
       "meaning": "xem trước bài",
       "file": "assets/vocabulary/lesson-02/boya-02-w005.webp",
       "prompt": "Tối trước buổi học, sinh viên mở bài mới có hình minh họa và chuẩn bị sách vở cho sáng mai.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 53234,
+      "alt": "Tối trước buổi học, sinh viên mở bài mới có hình minh họa và chuẩn bị sách vở cho sáng mai.",
+      "sha256": "1933568889a209a512ea606ec293600b34022c7506ccb2189a21f2f399fb4fa0"
     },
     {
       "lessonId": "boya-02",
@@ -377,7 +392,10 @@
       "meaning": "điều thu nhận được",
       "file": "assets/vocabulary/lesson-02/boya-02-w007.webp",
       "prompt": "Sau buổi học làm gốm, học viên tự hào nâng chiếc bát đầu tiên tự làm cạnh bàn xoay.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 56482,
+      "alt": "Sau buổi học làm gốm, học viên tự hào nâng chiếc bát đầu tiên tự làm cạnh bàn xoay.",
+      "sha256": "ad14d707d3ed28334e01da618782bb923fd89bb02a462406be3d00343f5583a5"
     },
     {
       "lessonId": "boya-02",
@@ -386,7 +404,10 @@
       "meaning": "trước tiên",
       "file": "assets/vocabulary/lesson-02/boya-02-w008.webp",
       "prompt": "Đầu bếp giơ một ngón tay nhắc học viên rửa tay trước khi bắt đầu nấu ăn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 42416,
+      "alt": "Đầu bếp giơ một ngón tay nhắc học viên rửa tay trước khi bắt đầu nấu ăn.",
+      "sha256": "8ae1474b5c05f866df644207bb7b18abeba0ee6679935f09ce534f9b5a0eaa25"
     },
     {
       "lessonId": "boya-02",
@@ -395,7 +416,10 @@
       "meaning": "chính xác",
       "file": "assets/vocabulary/lesson-02/boya-02-w009.webp",
       "prompt": "Mũi tên ghim chính giữa hồng tâm trên bia tròn nhiều màu không có chữ số.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 49018,
+      "alt": "Mũi tên ghim chính giữa hồng tâm trên bia tròn nhiều màu không có chữ số.",
+      "sha256": "6024f7d222bee8ca7c309dc8f8c32ea36ed8b4106a7f14ddb18eede9a902f759"
     },
     {
       "lessonId": "boya-02",
@@ -404,7 +428,10 @@
       "meaning": "hiểu rõ",
       "file": "assets/vocabulary/lesson-02/boya-02-w010.webp",
       "prompt": "Học sinh chợt hiểu cách ghép hình khi bạn chỉ đúng vị trí, nét mặt bừng sáng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 43924,
+      "alt": "Học sinh chợt hiểu cách ghép hình khi bạn chỉ đúng vị trí, nét mặt bừng sáng.",
+      "sha256": "6c854aeb6b0d67a754eecb072211f44f78d0f4215037753a7b32780bb53d5b60"
     },
     {
       "lessonId": "boya-02",
@@ -413,7 +440,10 @@
       "meaning": "đề, câu hỏi",
       "file": "assets/vocabulary/lesson-02/boya-02-w011.webp",
       "prompt": "Học sinh suy nghĩ trước bài toán hình học minh họa bằng hình khối và một ô còn trống.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 33720,
+      "alt": "Học sinh suy nghĩ trước bài toán hình học minh họa bằng hình khối và một ô còn trống.",
+      "sha256": "9096bcd55fe0bb6cb691e524056a7ea74930d3af537a5b3f5aedbeec165014f2"
     },
     {
       "lessonId": "boya-02",
@@ -422,7 +452,10 @@
       "meaning": "đặc biệt là",
       "file": "assets/vocabulary/lesson-02/boya-02-w012.webp",
       "prompt": "Giữa nhiều loại trái cây, cô gái vui vẻ chọn riêng quả xoài yêu thích, các quả khác lùi về hậu cảnh.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51064,
+      "alt": "Giữa nhiều loại trái cây, cô gái vui vẻ chọn riêng quả xoài yêu thích, các quả khác lùi về hậu cảnh.",
+      "sha256": "f9e4f064e7b3e311b38c935afa561cedc223e94c69479fb33c8f792366c086b1"
     },
     {
       "lessonId": "boya-02",
@@ -431,7 +464,10 @@
       "meaning": "điền, lấp",
       "file": "assets/vocabulary/lesson-02/boya-02-w013.webp",
       "prompt": "Bàn tay cầm bút điền vào ô trống của biểu mẫu chỉ có các dòng kẻ và ô vuông.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 34750,
+      "alt": "Bàn tay cầm bút điền vào ô trống của biểu mẫu chỉ có các dòng kẻ và ô vuông.",
+      "sha256": "d7e8eba625b161d745119354c487b5db6b7355e46ecec2932129622b1a41d8cb"
     },
     {
       "lessonId": "boya-02",
@@ -440,7 +476,10 @@
       "meaning": "đọc",
       "file": "assets/vocabulary/lesson-02/boya-02-w014.webp",
       "prompt": "Sinh viên chăm chú đọc sách dày trong góc thư viện yên tĩnh, bìa sách hướng ra ngoài.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 46234,
+      "alt": "Sinh viên chăm chú đọc sách dày trong góc thư viện yên tĩnh, bìa sách hướng ra ngoài.",
+      "sha256": "6efa25d888c141d7213ca681825aaa89f9b228ddd6b8d6448f892bd003da9326"
     },
     {
       "lessonId": "boya-02",
@@ -449,7 +488,10 @@
       "meaning": "cứ, luôn luôn",
       "file": "assets/vocabulary/lesson-02/boya-02-w015.webp",
       "prompt": "Ba buổi sáng khác nhau, cùng một sinh viên luôn chạy tới khi xe buýt vừa rời bến.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 63082,
+      "alt": "Ba buổi sáng khác nhau, cùng một sinh viên luôn chạy tới khi xe buýt vừa rời bến.",
+      "sha256": "5d71451a69563814a5b6e5cca7e85ada839ace813fd8d405480c541c4c980aa9"
     },
     {
       "lessonId": "boya-02",
@@ -458,7 +500,10 @@
       "meaning": "khá nhiều",
       "file": "assets/vocabulary/lesson-02/boya-02-w016.webp",
       "prompt": "Sinh viên ngạc nhiên nhìn khá nhiều sách vừa mượn xếp thành nhiều chồng trên bàn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 50100,
+      "alt": "Sinh viên ngạc nhiên nhìn khá nhiều sách vừa mượn xếp thành nhiều chồng trên bàn.",
+      "sha256": "dd000cd5f72b3edd0a3e5ae5d780c7a06a7f3fa88f235dbd3c18922e9c8821c5"
     },
     {
       "lessonId": "boya-02",
@@ -467,7 +512,10 @@
       "meaning": "đồng thời",
       "file": "assets/vocabulary/lesson-02/boya-02-w017.webp",
       "prompt": "Hai vận động viên chạm dải băng đích đúng cùng một thời điểm.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 53258,
+      "alt": "Hai vận động viên chạm dải băng đích đúng cùng một thời điểm.",
+      "sha256": "b1013d053c7185311b7736c92c15b8c95c35ef7620cf2ffc566f71c84d2dbf07"
     },
     {
       "lessonId": "boya-02",
@@ -476,7 +524,10 @@
       "meaning": "quen thuộc, biết rõ",
       "file": "assets/vocabulary/lesson-02/boya-02-w018.webp",
       "prompt": "Cư dân quen đường tự tin chỉ lối tắt trong ngõ nhỏ cho du khách đang xem bản đồ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 71158,
+      "alt": "Cư dân quen đường tự tin chỉ lối tắt trong ngõ nhỏ cho du khách đang xem bản đồ.",
+      "sha256": "e91b1ac2b78d3973b3c6d7e8d3b70e7a80b7e99db6d19e5d3cabeba9fb93e02b"
     },
     {
       "lessonId": "boya-02",
@@ -485,7 +536,10 @@
       "meaning": "môi trường",
       "file": "assets/vocabulary/lesson-02/boya-02-w019.webp",
       "prompt": "Không gian sống quanh ký túc xá với cây xanh, sân tập, lối đi và hồ nước sạch.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 70052,
+      "alt": "Không gian sống quanh ký túc xá với cây xanh, sân tập, lối đi và hồ nước sạch.",
+      "sha256": "61e484c10c1c3ced90f44a11d83967ba53caf7a2d218520dd500f7eb6ae6d6c4"
     },
     {
       "lessonId": "boya-02",
@@ -494,7 +548,10 @@
       "meaning": "thích nghi",
       "file": "assets/vocabulary/lesson-02/boya-02-w020.webp",
       "prompt": "Sinh viên mới ban đầu bỡ ngỡ, sau đó vui vẻ dùng đũa thành thạo cùng bạn trong nhà ăn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 56108,
+      "alt": "Sinh viên mới tập dùng đũa trong nhà ăn, có bạn bên cạnh động viên để dần quen với cách ăn mới.",
+      "sha256": "e73d694fd244218a62fe7c7fa21b2c6025b5a49a4b70298c5183829d66fbebe7"
     },
     {
       "lessonId": "boya-02",
@@ -503,7 +560,10 @@
       "meaning": "tưởng tượng",
       "file": "assets/vocabulary/lesson-02/boya-02-w021.webp",
       "prompt": "Một em nhỏ nhìn hộp bìa, trong bong bóng tưởng tượng chiếc hộp biến thành tàu vũ trụ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 48980,
+      "alt": "Một em nhỏ nhìn hộp bìa, trong bong bóng tưởng tượng chiếc hộp biến thành tàu vũ trụ.",
+      "sha256": "45d9ad51415e822f7d0226928898f8ec498bc9857ee5f0ab2b9583933765b76d"
     },
     {
       "lessonId": "boya-02",
@@ -512,7 +572,10 @@
       "meaning": "lưới, mạng",
       "file": "assets/vocabulary/lesson-02/boya-02-w022.webp",
       "prompt": "Một ngư dân tung lưới mắt cáo rộng trên mặt hồ, đường lưới hiện rõ dưới nắng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 70848,
+      "alt": "Một ngư dân tung lưới mắt cáo rộng trên mặt hồ, đường lưới hiện rõ dưới nắng.",
+      "sha256": "9138a82f7d4863da59e4878cee35a5566328247c14ba02827bdab017d6fcf8fe"
     },
     {
       "lessonId": "boya-02",
@@ -521,7 +584,10 @@
       "meaning": "giao thông",
       "file": "assets/vocabulary/lesson-02/boya-02-w023.webp",
       "prompt": "Ngã tư đông đúc có xe buýt, ô tô, xe đạp và người qua đường theo đèn giao thông.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 77950,
+      "alt": "Ngã tư đông đúc có xe buýt, ô tô, xe đạp và người qua đường theo đèn giao thông.",
+      "sha256": "58417db726095fbaae82dc89e2c5dc03aa23662a0a822377e619a91a3b81318b"
     },
     {
       "lessonId": "boya-02",
@@ -530,7 +596,10 @@
       "meaning": "đi dạo, đi xem",
       "file": "assets/vocabulary/lesson-02/boya-02-w024.webp",
       "prompt": "Hai người bạn thong thả dạo qua các gian hàng ngoài trời, dừng ngắm đồ thủ công.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 63646,
+      "alt": "Hai người bạn thong thả dạo qua các gian hàng ngoài trời, dừng ngắm đồ thủ công.",
+      "sha256": "08242ca7dfa81604ff84955ef3bfd6212f0b75604bf89c8aab4c540874f73453"
     },
     {
       "lessonId": "boya-02",
@@ -539,7 +608,10 @@
       "meaning": "ví dụ như",
       "file": "assets/vocabulary/lesson-02/boya-02-w025.webp",
       "prompt": "Giáo viên giới thiệu nhóm nhạc cụ rồi nhấc một chiếc đàn nhỏ làm ví dụ cho cả lớp.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 41226,
+      "alt": "Giáo viên giới thiệu nhóm nhạc cụ rồi nhấc một chiếc đàn nhỏ làm ví dụ cho cả lớp.",
+      "sha256": "c9ca48ab2c52766d3d07cab279554b989b8465ca355a622412df177ca101ff4e"
     },
     {
       "lessonId": "boya-02",
@@ -548,7 +620,10 @@
       "meaning": "mặc cả",
       "file": "assets/vocabulary/lesson-02/boya-02-w026.webp",
       "prompt": "Người mua và người bán ở chợ mỉm cười, ra hiệu bằng ngón tay để thương lượng giá chiếc túi.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 61248,
+      "alt": "Người mua và người bán ở chợ mỉm cười, ra hiệu bằng ngón tay để thương lượng giá chiếc túi.",
+      "sha256": "da0e9061ffd7a5067f92b51b91abecc77ca6bf2d3376df00e44161ebecafcc35"
     },
     {
       "lessonId": "boya-02",
@@ -557,7 +632,10 @@
       "meaning": "quốc tế",
       "file": "assets/vocabulary/lesson-02/boya-02-w027.webp",
       "prompt": "Sinh viên từ nhiều quốc gia cùng trao đổi quanh quả địa cầu trong phòng hội thảo.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51282,
+      "alt": "Sinh viên từ nhiều quốc gia cùng trao đổi quanh quả địa cầu trong phòng hội thảo.",
+      "sha256": "4ecb3de9f0e0c8a45bf605c6fe4ee9140c63c6014251605b28ca1438b00d913d"
     },
     {
       "lessonId": "boya-02",
@@ -566,7 +644,10 @@
       "meaning": "cần thiết",
       "file": "assets/vocabulary/lesson-02/boya-02-w028.webp",
       "prompt": "Người đi xe đạp dừng lại đội mũ bảo hiểm trước khi lên đường, làm nổi bật bước cần thiết.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 53716,
+      "alt": "Người đi xe đạp dừng lại đội mũ bảo hiểm trước khi lên đường, làm nổi bật bước cần thiết.",
+      "sha256": "ea80482e1d2096419660c08a58efb40d4672959017a0cb5f59b923b7f2b9bb4e"
     },
     {
       "lessonId": "boya-02",
@@ -575,7 +656,10 @@
       "meaning": "giao lưu, trao đổi",
       "file": "assets/vocabulary/lesson-02/boya-02-w029.webp",
       "prompt": "Hai sinh viên trao đổi ý tưởng qua lại, cùng chỉ vào mô hình và lắng nghe nhau.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 54896,
+      "alt": "Hai sinh viên trao đổi ý tưởng qua lại, cùng chỉ vào mô hình và lắng nghe nhau.",
+      "sha256": "77bfbe526d5080996c89d37b94785812306920608e1658a7edfa2b4f0ff659f7"
     },
     {
       "lessonId": "boya-02",
@@ -584,7 +668,10 @@
       "meaning": "người am hiểu",
       "file": "assets/vocabulary/lesson-02/boya-02-w030.webp",
       "prompt": "Một chuyên gia máy tính giải thích bo mạch cho nhóm bạn đang chăm chú lắng nghe.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 52382,
+      "alt": "Một chuyên gia máy tính giải thích bo mạch cho nhóm bạn đang chăm chú lắng nghe.",
+      "sha256": "a7cc8e22df604a550a0a1330b4aba790b073766662805a624946e23b1f6c6892"
     },
     {
       "lessonId": "boya-03",
