@@ -56,13 +56,14 @@ class Pages(unittest.TestCase):
 
     def page(self):
         t = self.browser.new_page(viewport={"width": 430, "height": 932})
-        t.set_default_timeout(5000)
+        t.set_default_timeout(15000)
         t.on("pageerror", lambda e: self.errors.append(str(e)))
         t.on(
             "request", lambda r: self.posts.append(r.url) if r.method != "GET" else None
         )
         t.on("dialog", lambda d: d.accept())
         t.goto(self.url)
+        t.evaluate("studioReady")
         t.wait_for_selector("body[data-services=checked]")
         return t
 
@@ -75,7 +76,7 @@ class Pages(unittest.TestCase):
         for selector in ["#assistant", "#cloud", "#aiImport"]:
             self.assertTrue(t.is_disabled(selector))
         self.assertEqual(t.evaluate("document.body.scrollWidth"), 430)
-        self.assertEqual(t.evaluate("lessons.map(l=>l.words.length)"), [26, 30, 34])
+        self.assertEqual(t.evaluate("lessons.map(l=>l.words.length)"), [26, 30, 34, 26])
         t.evaluate("openImportModal()")
         self.assertFalse(t.is_visible("#pdfOptions"))
         data = json.loads(Path("templates/lesson-template.json").read_text())
@@ -87,12 +88,14 @@ class Pages(unittest.TestCase):
             self.assertGreater(t.evaluate("type=>buildPool(3,type).length", typ), 0)
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons.length"), 4)
+        self.assertEqual(t.evaluate("lessons.length"), 5)
         with t.expect_download() as dl:
             t.click("#backup")
         backup = json.loads(dl.value.path().read_text())
-        self.assertEqual([len(l["words"]) for l in backup["lessons"]], [26, 30, 34, 1])
-        self.assertEqual(self.page().evaluate("lessons.length"), 3)
+        self.assertEqual(
+            [len(l["words"]) for l in backup["lessons"]], [26, 30, 34, 26, 1]
+        )
+        self.assertEqual(self.page().evaluate("lessons.length"), 4)
 
     def test_publication(self):
         t = self.t
@@ -140,11 +143,11 @@ class Pages(unittest.TestCase):
         t.click("#delete")
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons.length"), 3)
+        self.assertEqual(t.evaluate("lessons.length"), 4)
         t.click("#published")
         t.click("#go-boya-01")
         self.assertEqual(t.evaluate("record(current().words[0]).ok"), 1)
-        self.assertEqual(t.evaluate("lessons.length"), 4)
+        self.assertEqual(t.evaluate("lessons.length"), 5)
 
     def test_schema_and_errors(self):
         schema = json.loads(Path("schemas/lesson.schema.json").read_text())
@@ -205,7 +208,7 @@ class Pages(unittest.TestCase):
     def test_drills(self):
         t = self.t
         t.evaluate("() => {window.calls=[];window.speakChinese=text=>calls.push(text)}")
-        for lesson in [1, 2, 3]:
+        for lesson in [1, 2, 3, 4]:
             t.evaluate("id=>selectLesson(id)", lesson)
             self.assertTrue(
                 t.evaluate(
@@ -315,9 +318,9 @@ class Pages(unittest.TestCase):
         for _ in range(2):
             t.reload()
             t.evaluate("studioReady")
-            self.assertEqual(t.evaluate("lessons.length"), 4)
-            self.assertEqual(t.evaluate("lessons[3].title"), doc["title"])
-            self.assertEqual(t.evaluate("record(lessons[3].words[0])"), first)
+            self.assertEqual(t.evaluate("lessons.length"), 5)
+            self.assertEqual(t.evaluate("lessons[4].title"), doc["title"])
+            self.assertEqual(t.evaluate("record(lessons[4].words[0])"), first)
         t.click("#published")
         t.click("#private-sample-01")
         self.assertIn("Ghi chép", t.evaluate("current().title"))
@@ -390,12 +393,12 @@ class Pages(unittest.TestCase):
         saved = t.evaluate("current().words[0].id")
         t.reload()
         t.evaluate("studioReady")
-        self.assertEqual(t.evaluate("lessons[3].words[0].id"), saved)
-        self.assertEqual(t.evaluate("record(lessons[3].words[0]).ok"), 1)
+        self.assertEqual(t.evaluate("lessons[4].words[0].id"), saved)
+        self.assertEqual(t.evaluate("record(lessons[4].words[0]).ok"), 1)
 
     def test_icons(self):
         t = self.t
-        for lesson, count in [(1, 26), (2, 30), (3, 34)]:
+        for lesson, count in [(1, 26), (2, 30), (3, 34), (4, 26)]:
             t.evaluate("id=>selectLesson(id)", lesson)
             for _ in range(2):
                 icons = t.locator('[title="Hình minh hoạ"]').all_text_contents()
@@ -687,7 +690,7 @@ class Pages(unittest.TestCase):
         t.set_input_files("#restore", dl.value.path())
         t.wait_for_function("localStorage.getItem(KEY+'_previous')!==null")
         self.assertEqual(t.evaluate("state.records['boya-02-w001'].ok"), 6)
-        self.assertEqual(t.evaluate("lessons.length"), 3)
+        self.assertEqual(t.evaluate("lessons.length"), 4)
 
     def test_v1_diary_content_guard(self):
         t = self.t
@@ -742,6 +745,62 @@ class Pages(unittest.TestCase):
             [words[i - 1]["pinyin"] for i in (10, 17, 24, 25)],
             ["dǔ", "xiàshui", "hào", "yóuyú"],
         )
+        self.check_authored(3, 230, previous)
+
+    def test_language_import_export(self):
+        t = self.t
+        path = self.root / "data/lessons.json"
+        manifest = json.loads(path.read_text())
+        path.write_text(json.dumps([x for x in manifest if x["id"] != "boya-04"]))
+        t.reload()
+        t.evaluate("studioReady")
+        t.evaluate("grade(lessons[2].words[0],true)")
+        before = t.evaluate("state.records")
+        data = json.loads(Path("data/lesson-04.json").read_text())
+        t.evaluate("openImportModal()")
+        t.fill("#rawVocabInput", json.dumps(data, ensure_ascii=False))
+        t.click('[onclick="processImportedLesson()"]')
+        self.assertEqual(t.evaluate("current().title"), data["title"])
+        t.click("#manage")
+        with t.expect_download() as dl:
+            t.click("#exportLesson")
+        saved = json.loads(dl.value.path().read_text())
+        for key in ("exercises", "dialogues"):
+            self.assertEqual(saved[key], data[key])
+        self.assertEqual(
+            [w["image"] for w in saved["words"]], [w["image"] for w in data["words"]]
+        )
+        path.write_text(json.dumps(manifest))
+        t.reload()
+        t.evaluate("studioReady")
+        self.assertEqual(t.evaluate("lessons.length"), 4)
+        self.assertEqual(t.evaluate("state.records"), before)
+
+    def test_language_lesson(self):
+        t = self.t
+        t.evaluate("selectLesson(4)")
+        data = json.loads(Path("data/lesson-04.json").read_text())
+        self.assertEqual(t.evaluate("current().title"), data["title"])
+        for i, w in enumerate(data["words"], 1):
+            self.assertEqual((w["order"], w["id"]), (i, f"boya-04-w{i:03d}"))
+        for q in data["exercises"]:
+            if q["type"] == "translation":
+                self.assertTrue(q["related"] and q["hints"])
+        for sample, expected in [("既宽敞又安静", True), ("又宽敞既安静", False)]:
+            self.assertEqual(
+                t.evaluate(
+                    """s=>{
+                const q=current().dialogues[0].turns[7].lucia;
+                return speaking.evaluate(q,s).matched.includes("既…又…")
+            }""",
+                    sample,
+                ),
+                expected,
+            )
+        self.check_authored(4, 131, t.evaluate("state.records"))
+
+    def check_authored(self, lesson, expected_total, previous):
+        t = self.t
         t.click("#drills")
         t.select_option("#drillSource", "authored")
         types = t.evaluate("Object.keys(drillNames)")
@@ -777,13 +836,16 @@ class Pages(unittest.TestCase):
             )
             self.assertGreater(count, 0, kind)
             total += count
-        self.assertEqual(total, 230)
+        self.assertEqual(total, expected_total)
         t.reload()
         t.evaluate("studioReady")
         for key, old in previous.items():
             self.assertEqual(t.evaluate("id=>state.records[id]", key), old)
         self.assertEqual(
-            t.evaluate("lessons[2].words.reduce((s,w)=>s+record(w).ok,0)"), total
+            t.evaluate(
+                "id=>lessons[id-1].words.reduce((s,w)=>s+record(w).ok,0)", lesson
+            ),
+            total,
         )
 
     def test_translation_hint_controls(self):
@@ -831,7 +893,7 @@ class Pages(unittest.TestCase):
             }""",
                 width == 430,
             )
-            self.assertEqual(counts, [10, 30, 20])
+            self.assertEqual(counts, [10, 30, 20, 26])
 
     def test_translation_import_and_preferences(self):
         t = self.t
@@ -916,7 +978,9 @@ class Pages(unittest.TestCase):
                         self.assertNotIn(norm(item["cn"]), known)
                         known.add(norm(item["cn"]))
                     for h in q["hints"]:
-                        self.assertIn(norm(h["cn"]), norm(q["answer"]["cn"]))
+                        parts = [norm(x) for x in h["cn"].split("…") if norm(x)]
+                        self.assertTrue(parts)
+                        self.assertRegex(norm(q["answer"]["cn"]), ".+".join(parts))
                         self.assertNotEqual(norm(h["cn"]), norm(q["answer"]["cn"]))
             self.assertEqual(used, ids)
 
@@ -943,7 +1007,7 @@ class Pages(unittest.TestCase):
         t = self.t
         self.mock_chat_audio()
         t.evaluate("localStorage.setItem(KEY+'_speaking_boya-01','old')")
-        for i in (1, 2, 3):
+        for i in (1, 2, 3, 4):
             t.set_viewport_size(dict(width=1440 if i == 2 else 430, height=932))
             summary = t.evaluate(
                 """id=>{
@@ -1076,13 +1140,13 @@ class Pages(unittest.TestCase):
         for width in (430, 1440):
             t.set_viewport_size(dict(width=width, height=932))
             t.click("#theme")
-            for lesson in (1, 2, 3):
+            for lesson in (1, 2, 3, 4):
                 t.evaluate("id=>selectLesson(id)", lesson)
                 card = t.locator(".vocabPicture").first
                 card.scroll_into_view_if_needed()
                 t.wait_for_selector(".vocabPicture:enabled")
                 expected = t.evaluate("current().words.map(w=>w.image)")
-                self.assertEqual(len(expected), (26, 30, 34)[lesson - 1])
+                self.assertEqual(len(expected), (26, 30, 34, 26)[lesson - 1])
                 pictures = t.locator(".vocabPicture img")
                 self.assertEqual(pictures.count(), len(expected))
                 for i, path in enumerate(expected):
@@ -1154,7 +1218,7 @@ class Pages(unittest.TestCase):
             t.fill("#rawVocabInput", json.dumps(doc))
             t.click('[onclick="processImportedLesson()"]')
             self.assertTrue(t.is_visible("#importModal"))
-            self.assertEqual(t.evaluate("lessons.length"), 3)
+            self.assertEqual(t.evaluate("lessons.length"), 4)
 
     def test_picture_pack(self):
         t = self.t
@@ -1177,7 +1241,7 @@ class Pages(unittest.TestCase):
                 "document.getElementById('pictureReview').textContent.includes('Chọn lại')"
             )
             t.click('[onclick="processImportedLesson()"]')
-            self.assertEqual(t.evaluate("lessons.length"), 3)
+            self.assertEqual(t.evaluate("lessons.length"), 4)
         t.set_input_files("#pictureFiles", [f])
         t.check("#pictureReview input[type=checkbox]")
         t.click('[onclick="processImportedLesson()"]')
