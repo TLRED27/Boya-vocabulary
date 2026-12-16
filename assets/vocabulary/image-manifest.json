@@ -20,7 +20,10 @@
       "meaning": "ăn chay",
       "file": "assets/vocabulary/lesson-01/boya-01-w002.webp",
       "prompt": "Một cô gái chọn đậu phụ và rau xanh cho khay cơm, bỏ qua quầy thịt nướng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 64370,
+      "alt": "Một cô gái chọn đậu phụ và rau xanh cho khay cơm, bỏ qua quầy thịt nướng.",
+      "sha256": "06afe49d33ad395890f0d8eba2ff4b373389f6863fb268e5c300bce2a2113f64"
     },
     {
       "lessonId": "boya-01",
@@ -29,7 +32,10 @@
       "meaning": "không những, không chỉ",
       "file": "assets/vocabulary/lesson-01/boya-01-w003.webp",
       "prompt": "Một sinh viên vừa giành cúp chạy vừa được trao huy chương âm nhạc, hai thành tích nổi bật cùng lúc.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 58004,
+      "alt": "Nam sinh trên sân chạy nâng cúp thể thao và cầm đàn vĩ cầm, trên cổ đeo cả huy chương chạy và âm nhạc.",
+      "sha256": "0e5e631c4bbf18399a5ba93f41d249f39587bcc85bafdf5520a2956d615a7807"
     },
     {
       "lessonId": "boya-01",
@@ -38,7 +44,10 @@
       "meaning": "món chay, món rau",
       "file": "assets/vocabulary/lesson-01/boya-01-w004.webp",
       "prompt": "Đĩa cải thìa xào nấm hương và cà rốt trên bàn ăn, hoàn toàn không có thịt.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 65184,
+      "alt": "Đĩa cải thìa xào nấm hương và cà rốt trên bàn ăn, hoàn toàn không có thịt.",
+      "sha256": "e345360c0b0c3f16c5c092e805e608408ddead3bb609405d8d433288ff6339df"
     },
     {
       "lessonId": "boya-01",
@@ -47,7 +56,10 @@
       "meaning": "cách làm, cách chế biến",
       "file": "assets/vocabulary/lesson-01/boya-01-w005.webp",
       "prompt": "Ba bước chế biến cùng một quả cà tím, từ thái lát đến áp chảo rồi bày ra đĩa.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 62834,
+      "alt": "Ba bước chế biến cùng một quả cà tím, từ thái lát đến áp chảo rồi bày ra đĩa.",
+      "sha256": "4f4b9a3ffeef78f4749be9aaa8004fc38ea525bfac57f4aebb2a11e66f2f2087"
     },
     {
       "lessonId": "boya-01",
@@ -56,7 +68,10 @@
       "meaning": "cà tím",
       "file": "assets/vocabulary/lesson-01/boya-01-w006.webp",
       "prompt": "Giỏ cà tím dài màu tím bóng còn cuống xanh trên sạp chợ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 72788,
+      "alt": "Giỏ cà tím dài màu tím bóng còn cuống xanh trên sạp chợ.",
+      "sha256": "44b8c03294d06fd8697434dcbe6c02cac16afb52ce7ccab0d0efc8cd962b57b3"
     },
     {
       "lessonId": "boya-01",
@@ -65,7 +80,10 @@
       "meaning": "liền một mạch, liên tục",
       "file": "assets/vocabulary/lesson-01/boya-01-w007.webp",
       "prompt": "Ba khung liên tiếp cùng một người chạy bộ dưới ba buổi bình minh nối nhau.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 55468,
+      "alt": "Ba khung liên tiếp cùng một người chạy bộ dưới ba buổi bình minh nối nhau.",
+      "sha256": "01a2ab088ecb404619b28b1142467468aa14773ce1ea825d3eeeb414015d2843"
     },
     {
       "lessonId": "boya-01",
@@ -74,7 +92,10 @@
       "meaning": "thời gian rảnh rỗi",
       "file": "assets/vocabulary/lesson-01/boya-01-w008.webp",
       "prompt": "Nhân viên đặt bút xuống giữa buổi làm, tranh thủ uống trà bên cửa sổ lúc rảnh.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 61000,
+      "alt": "Nhân viên đặt bút xuống giữa buổi làm, tranh thủ uống trà bên cửa sổ lúc rảnh.",
+      "sha256": "9aa239a3003bac3cb0f5bccec1fbb3c90a26452cd3307fcf6aee0fafaca96900"
     },
     {
       "lessonId": "boya-01",
@@ -83,7 +104,10 @@
       "meaning": "hồi phục, khôi phục",
       "file": "assets/vocabulary/lesson-01/boya-01-w009.webp",
       "prompt": "Người vừa bình phục vui vẻ tự đi lại trong vườn, đôi nạng đã đặt sang bên.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 68078,
+      "alt": "Người vừa bình phục vui vẻ tự đi lại trong vườn, đôi nạng đã đặt sang bên.",
+      "sha256": "42f1f9abc6bb93352b8e1468ea1c97c01d089f44f866c674727f46c95d3aff3b"
     },
     {
       "lessonId": "boya-01",
@@ -92,7 +116,10 @@
       "meaning": "huyết áp",
       "file": "assets/vocabulary/lesson-01/boya-01-w010.webp",
       "prompt": "Y tá đo huyết áp bằng vòng bít quấn cánh tay và đồng hồ kim không có chữ số.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 52710,
+      "alt": "Y tá đo huyết áp bằng vòng bít quấn cánh tay và đồng hồ kim không có chữ số.",
+      "sha256": "6636ff6d6a67352232c8079f9a633ba8833a42e4b06c76385bcb550b506391f4"
     },
     {
       "lessonId": "boya-01",
@@ -101,7 +128,10 @@
       "meaning": "kết hôn, cưới",
       "file": "assets/vocabulary/lesson-01/boya-01-w011.webp",
       "prompt": "Đôi uyên ương trao nhẫn trong lễ cưới bên cổng hoa.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 65964,
+      "alt": "Đôi uyên ương trao nhẫn trong lễ cưới bên cổng hoa.",
+      "sha256": "2f1e42335d6bbbfab63f6a4169ee61cecaf3a0a53f8181022831b25394c5aea8"
     },
     {
       "lessonId": "boya-01",
@@ -110,7 +140,10 @@
       "meaning": "ông chủ, sếp",
       "file": "assets/vocabulary/lesson-01/boya-01-w012.webp",
       "prompt": "Chủ quán đeo tạp dề giao chìa khóa và phân công nhân viên trước giờ mở cửa.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 64458,
+      "alt": "Chủ quán đeo tạp dề giao chìa khóa và phân công nhân viên trước giờ mở cửa.",
+      "sha256": "83018cab3002db29b18111b7264bbd508d9f92d8fce7cb5810d6514cd74848fa"
     },
     {
       "lessonId": "boya-01",
@@ -119,7 +152,10 @@
       "meaning": "cãi nhau",
       "file": "assets/vocabulary/lesson-01/boya-01-w013.webp",
       "prompt": "Hai bạn cùng phòng cau mày tranh cãi, chỉ tay về phía chồng bát đĩa chưa rửa.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 64530,
+      "alt": "Hai bạn cùng phòng cau mày tranh cãi, chỉ tay về phía chồng bát đĩa chưa rửa.",
+      "sha256": "aa83903b5adf2ec9558767032c60c8990aad32aae1d102e25cb24bd2e2e2cc9d"
     },
     {
       "lessonId": "boya-01",
@@ -128,7 +164,10 @@
       "meaning": "tức giận, giận dỗi",
       "file": "assets/vocabulary/lesson-01/boya-01-w014.webp",
       "prompt": "Cận cảnh một người khoanh tay, má đỏ và nhíu mày vì tức giận khi thấy cốc yêu thích bị vỡ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 56120,
+      "alt": "Cận cảnh một người khoanh tay, má đỏ và nhíu mày vì tức giận khi thấy cốc yêu thích bị vỡ.",
+      "sha256": "ecddfa03aac0000441bf7bec04c7b758e7cbbd7a7c0a985011885c4ce58624e8"
     },
     {
       "lessonId": "boya-01",
@@ -137,7 +176,10 @@
       "meaning": "công ty",
       "file": "assets/vocabulary/lesson-01/boya-01-w015.webp",
       "prompt": "Một nhóm nhân viên họp trong phòng kính tại trụ sở công ty có nhiều bàn làm việc.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 65434,
+      "alt": "Một nhóm nhân viên họp trong phòng kính tại trụ sở công ty có nhiều bàn làm việc.",
+      "sha256": "53d9d1d55f220c51f0480e8db9076602a046dd511937a4da2667abb5a1e4271e"
     },
     {
       "lessonId": "boya-01",
@@ -146,7 +188,10 @@
       "meaning": "phần, bản, suất (dùng cho công việc, quà, báo)",
       "file": "assets/vocabulary/lesson-01/boya-01-w016.webp",
       "prompt": "Nhân viên căng tin chia thức ăn thành ba suất giống nhau trên ba khay riêng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 60850,
+      "alt": "Nhân viên căng tin chia thức ăn thành ba suất giống nhau trên ba khay riêng.",
+      "sha256": "7db747a7d3945516e31416c09e0f1b1fe3e2032553070570d520bffbdf80d09f"
     },
     {
       "lessonId": "boya-01",
@@ -155,7 +200,10 @@
       "meaning": "lo lắng",
       "file": "assets/vocabulary/lesson-01/boya-01-w017.webp",
       "prompt": "Người mẹ lo lắng nhìn đồng hồ và nhìn ra ngoài cửa sổ khi trời tối mưa to.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 62740,
+      "alt": "Người mẹ đeo đồng hồ nhìn ra đêm mưa với vẻ lo lắng.",
+      "sha256": "4ae0f51900028f9bfe6a3d206e8503eab117a6c641fa40bc10a6747f53dc60aa"
     },
     {
       "lessonId": "boya-01",
@@ -164,7 +212,10 @@
       "meaning": "máy vi tính",
       "file": "assets/vocabulary/lesson-01/boya-01-w018.webp",
       "prompt": "Máy tính để bàn với màn hình nền phong cảnh, bàn phím và chuột trên bàn học.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51342,
+      "alt": "Máy tính để bàn với màn hình nền phong cảnh, bàn phím và chuột trên bàn học.",
+      "sha256": "315eb61779d40a93de95ed40f148b21c31aad8670dc24aaf6f8579bbbe53db75"
     },
     {
       "lessonId": "boya-01",
@@ -173,7 +224,10 @@
       "meaning": "trả lời, hồi âm (thư, tin nhắn, đơn)",
       "file": "assets/vocabulary/lesson-01/boya-01-w019.webp",
       "prompt": "Cô gái vừa nhận thư trên điện thoại và gõ lời hồi đáp, hai bong bóng trống hướng ngược nhau.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 41530,
+      "alt": "Cô gái vừa nhận thư trên điện thoại và gõ lời hồi đáp, hai bong bóng trống hướng ngược nhau.",
+      "sha256": "f954170c600fa34af28f8832f812a370a92b0285888599d1da62652dead44a17"
     },
     {
       "lessonId": "boya-01",
@@ -182,7 +236,10 @@
       "meaning": "gửi (thư, tin nhắn, ảnh)",
       "file": "assets/vocabulary/lesson-01/boya-01-w020.webp",
       "prompt": "Một người nhấn nút gửi hình máy bay giấy, ảnh gia đình chuyển từ điện thoại này sang điện thoại kia.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51530,
+      "alt": "Một người nhấn nút gửi hình máy bay giấy, ảnh gia đình chuyển từ điện thoại này sang điện thoại kia.",
+      "sha256": "94233d29c5182d743a0b67168bf92516363c3025048945b137f330cec61455ec"
     },
     {
       "lessonId": "boya-01",
@@ -191,7 +248,10 @@
       "meaning": "chắc chắn, khẳng định",
       "file": "assets/vocabulary/lesson-01/boya-01-w021.webp",
       "prompt": "Người bạn tự tin chỉ vào bầu trời phủ mây đen và đưa ô cho bạn sắp ra ngoài.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 50240,
+      "alt": "Người bạn tự tin chỉ vào bầu trời phủ mây đen và đưa ô cho bạn sắp ra ngoài.",
+      "sha256": "eec3f475bb9f7f6f911d0e1c2b361b138d8604c8a7c4630c65fc5ca47c34a35c"
     },
     {
       "lessonId": "boya-01",
@@ -200,7 +260,10 @@
       "meaning": "đoán",
       "file": "assets/vocabulary/lesson-01/boya-01-w022.webp",
       "prompt": "Một người giấu món quà sau lưng, người kia nghiêng đầu suy đoán với vẻ tò mò.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 52808,
+      "alt": "Một người giấu món quà sau lưng, người kia nghiêng đầu suy đoán với vẻ tò mò.",
+      "sha256": "3cf316abd1c32b0520365d1716b5fb6764a98df76b67eee99a7ad77a58e32170"
     },
     {
       "lessonId": "boya-01",
@@ -209,7 +272,10 @@
       "meaning": "nhớ (còn nhớ)",
       "file": "assets/vocabulary/lesson-01/boya-01-w023.webp",
       "prompt": "Cô gái sắp ra khỏi cửa chợt nhớ và quay lại lấy chìa khóa treo bên cửa.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 44574,
+      "alt": "Cô gái sắp ra khỏi cửa chợt nhớ và quay lại lấy chìa khóa treo bên cửa.",
+      "sha256": "e9c5d01e74602a9f705b4863ac78497ef0766f211cc93c76b7900db382d031b3"
     },
     {
       "lessonId": "boya-01",
@@ -218,7 +284,10 @@
       "meaning": "tốt nghiệp",
       "file": "assets/vocabulary/lesson-01/boya-01-w024.webp",
       "prompt": "Nhóm sinh viên mặc lễ phục tốt nghiệp tung mũ, cầm ống bằng trên sân trường.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 57246,
+      "alt": "Nhóm sinh viên mặc lễ phục tốt nghiệp tung mũ, cầm ống bằng trên sân trường.",
+      "sha256": "86dad789faa2350266c4e0826223c014122559eab4303fb759da6bbc0c2296f8"
     },
     {
       "lessonId": "boya-01",
@@ -227,7 +296,10 @@
       "meaning": "thiết kế",
       "file": "assets/vocabulary/lesson-01/boya-01-w025.webp",
       "prompt": "Nhà thiết kế phác thảo chiếc váy bằng bút chì bên mẫu vải và ma nơ canh.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 56140,
+      "alt": "Nhà thiết kế phác thảo chiếc váy bằng bút chì bên mẫu vải và ma nơ canh.",
+      "sha256": "ba258adf0883b1c742106a14a7c89bd123fa459bd998cd264e62b974b16339bf"
     },
     {
       "lessonId": "boya-01",
@@ -236,7 +308,10 @@
       "meaning": "gầy, ốm",
       "file": "assets/vocabulary/lesson-01/boya-01-w026.webp",
       "prompt": "Một thanh niên có vóc dáng gầy tự nhiên thử chiếc áo rộng trước gương.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 33584,
+      "alt": "Một thanh niên có vóc dáng gầy tự nhiên thử chiếc áo rộng trước gương.",
+      "sha256": "c84f4b523283d440d75543059de9493cf222f7af0cec11d0fdc23ec48c82159a"
     },
     {
       "lessonId": "boya-02",
