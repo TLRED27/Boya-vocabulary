@@ -680,7 +680,10 @@
       "meaning": "nếu, nếu như",
       "file": "assets/vocabulary/lesson-03/boya-03-w001.webp",
       "prompt": "Một người cân nhắc kế hoạch cuối tuần, hai viễn cảnh trời mưa thì ở nhà và trời nắng thì đi dã ngoại.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 57880,
+      "alt": "Một người cân nhắc kế hoạch cuối tuần, hai viễn cảnh trời mưa thì ở nhà và trời nắng thì đi dã ngoại.",
+      "sha256": "e041dd8dd9a2eecb4d88f5325b302e23f494506347bf64242a8ed893f01c453b"
     },
     {
       "lessonId": "boya-03",
@@ -689,7 +692,10 @@
       "meaning": "nói cho biết, báo cho",
       "file": "assets/vocabulary/lesson-03/boya-03-w002.webp",
       "prompt": "Sinh viên chỉ vị trí phòng học trên sơ đồ đơn giản và nói cho bạn mới biết đường.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 50536,
+      "alt": "Sinh viên chỉ vị trí phòng học trên sơ đồ đơn giản và nói cho bạn mới biết đường.",
+      "sha256": "e0a8d706bc73aeacf4abfc53d2dae4990053a4a97025f54255556bb6649c8cf3"
     },
     {
       "lessonId": "boya-03",
@@ -698,7 +704,10 @@
       "meaning": "trò chuyện, tán gẫu",
       "file": "assets/vocabulary/lesson-03/boya-03-w003.webp",
       "prompt": "Hai người bạn ngồi thư giãn bên tách trà, vui vẻ trò chuyện trong quán nhỏ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 58600,
+      "alt": "Hai người bạn ngồi thư giãn bên tách trà, vui vẻ trò chuyện trong quán nhỏ.",
+      "sha256": "d26ce25deae55b03cdc606e236cdf3aef33984659722eef619876d217fda3fb7"
     },
     {
       "lessonId": "boya-03",
@@ -707,7 +716,10 @@
       "meaning": "lớp học, giờ học trên lớp",
       "file": "assets/vocabulary/lesson-03/boya-03-w004.webp",
       "prompt": "Giảng viên và học sinh cùng thảo luận trong giờ học, một bạn giơ tay phát biểu.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 38088,
+      "alt": "Giảng viên và học sinh cùng thảo luận trong giờ học, một bạn giơ tay phát biểu.",
+      "sha256": "f22308591ed5eef5745d7a8d0726b292522086db16838c8e08cf7335c526a468"
     },
     {
       "lessonId": "boya-03",
@@ -716,7 +728,10 @@
       "meaning": "động tác, cử động",
       "file": "assets/vocabulary/lesson-03/boya-03-w005.webp",
       "prompt": "Huấn luyện viên làm mẫu động tác giơ tay và nghiêng người cho học viên bắt chước.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 50516,
+      "alt": "Huấn luyện viên làm mẫu động tác giơ tay và nghiêng người cho học viên bắt chước.",
+      "sha256": "24949462cb42771568e1b1a27bf903f38a3878780ec9f635c544ba946cd2f4e5"
     },
     {
       "lessonId": "boya-03",
@@ -725,7 +740,10 @@
       "meaning": "lặp lại, trùng lặp",
       "file": "assets/vocabulary/lesson-03/boya-03-w006.webp",
       "prompt": "Giáo viên làm lại cùng một động tác vỗ tay để học sinh quan sát lần nữa, hai khung nối tiếp.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 30724,
+      "alt": "Giáo viên làm lại cùng một động tác vỗ tay để học sinh quan sát lần nữa, hai khung nối tiếp.",
+      "sha256": "ecd19985a04c2218837adf4999806cd8814bca979d118a0409ae07959a2d007f"
     },
     {
       "lessonId": "boya-03",
@@ -734,7 +752,10 @@
       "meaning": "vội, sốt ruột, lo lắng",
       "file": "assets/vocabulary/lesson-03/boya-03-w007.webp",
       "prompt": "Người đi tàu hớt hải kéo vali, vừa chạy vừa nhìn đồng hồ khi cửa tàu sắp đóng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 40370,
+      "alt": "Người đi tàu hớt hải kéo vali, vừa chạy vừa nhìn đồng hồ khi cửa tàu sắp đóng.",
+      "sha256": "762b0a2426737272cb5dc05700f27520623f025c605cad53aa9fc6c036210859"
     },
     {
       "lessonId": "boya-03",
@@ -743,7 +764,10 @@
       "meaning": "thẳng, liên tục, cứ mãi",
       "file": "assets/vocabulary/lesson-03/boya-03-w008.webp",
       "prompt": "Người đi bộ tiếp tục đi thẳng trên con đường dài qua ngã rẽ, hàng cây dẫn mắt về phía trước.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 74596,
+      "alt": "Người đi bộ tiếp tục đi thẳng trên con đường dài qua ngã rẽ, hàng cây dẫn mắt về phía trước.",
+      "sha256": "4b37c4ab130269f63d78fb34fb63e2a1ab035bc48143878d2c79f9c7f2450c21"
     },
     {
       "lessonId": "boya-03",
@@ -752,7 +776,10 @@
       "meaning": "sờ, chạm, lần tìm bằng tay",
       "file": "assets/vocabulary/lesson-03/boya-03-w009.webp",
       "prompt": "Bàn tay nhẹ nhàng chạm vào lớp lông mềm của mèo đang lim dim.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 70342,
+      "alt": "Bàn tay nhẹ nhàng chạm vào lớp lông mềm của mèo đang lim dim.",
+      "sha256": "dc77a26ab59b5b03e582930ddab9e9e46adb1443c83352b3013c38f5f4ec9836"
     },
     {
       "lessonId": "boya-03",
@@ -761,7 +788,10 @@
       "meaning": "dạ dày động vật dùng làm thực phẩm",
       "file": "assets/vocabulary/lesson-03/boya-03-w010.webp",
       "prompt": "Đĩa dạ dày lợn đã làm sạch, thái thành những dải dày màu ngà cạnh gừng và hành.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 68652,
+      "alt": "Đĩa dạ dày lợn đã làm sạch, thái thành những dải dày màu ngà cạnh gừng và hành.",
+      "sha256": "5919b8ae6ff00a51af28ea33b5c815d4ba9c87d6f1ff6c5dc3f29f19a88f35ca"
     },
     {
       "lessonId": "boya-03",
@@ -770,7 +800,10 @@
       "meaning": "giải thích",
       "file": "assets/vocabulary/lesson-03/boya-03-w011.webp",
       "prompt": "Giáo viên dùng mô hình quả địa cầu và đèn để giải thích ngày đêm cho học sinh.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 52702,
+      "alt": "Giáo viên dùng mô hình quả địa cầu và đèn để giải thích ngày đêm cho học sinh.",
+      "sha256": "b7bb857e20b1f67d35c0751d7f520e1a8679db4b978975a51d8e510bb5c7ffa9"
     },
     {
       "lessonId": "boya-03",
@@ -779,7 +812,10 @@
       "meaning": "thay, giúp, thay mặt cho",
       "file": "assets/vocabulary/lesson-03/boya-03-w012.webp",
       "prompt": "Đồng nghiệp bị bó bột tay ngồi nghỉ, người bạn làm thay phần đóng gói hàng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 59464,
+      "alt": "Đồng nghiệp bị bó bột tay ngồi nghỉ, người bạn làm thay phần đóng gói hàng.",
+      "sha256": "588bf237caa5eb2989bb593ae106855cd87f5112a294d7bc2ab7f67f7c1844a9"
     },
     {
       "lessonId": "boya-03",
@@ -788,7 +824,10 @@
       "meaning": "xào, rang",
       "file": "assets/vocabulary/lesson-03/boya-03-w013.webp",
       "prompt": "Đầu bếp đảo rau nhanh bằng xẻng trong chảo sâu đang bốc hơi trên bếp nóng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 54354,
+      "alt": "Đầu bếp đảo rau nhanh bằng xẻng trong chảo sâu đang bốc hơi trên bếp nóng.",
+      "sha256": "c3078ff7c6881384069cb5288d8f96ad6c19f2c54a0562957e86d7b7d484b8bc"
     },
     {
       "lessonId": "boya-03",
@@ -797,7 +836,10 @@
       "meaning": "gần như, hầu như",
       "file": "assets/vocabulary/lesson-03/boya-03-w014.webp",
       "prompt": "Lọ thủy tinh gần đầy những viên bi màu, chỉ còn một khoảng trống rất nhỏ sát nắp.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 68652,
+      "alt": "Lọ thủy tinh gần đầy những viên bi màu, chỉ còn một khoảng trống rất nhỏ sát nắp.",
+      "sha256": "8254078c5bd0e397c928222abbe41a8c0bd79e913a632b93c25a56b623d20ff8"
     },
     {
       "lessonId": "boya-03",
@@ -806,7 +848,10 @@
       "meaning": "hữu ích, có tác dụng",
       "file": "assets/vocabulary/lesson-03/boya-03-w015.webp",
       "prompt": "Người đi bộ đường dài dùng chiếc la bàn nhỏ tìm được hướng đi ở ngã ba trong rừng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 71042,
+      "alt": "Người đi bộ đường dài dùng chiếc la bàn nhỏ tìm được hướng đi ở ngã ba trong rừng.",
+      "sha256": "9c05b95d11fd8f67edaafa756989f3a76a45578a2e812fcd106890cf5fef617d"
     },
     {
       "lessonId": "boya-03",
@@ -815,7 +860,10 @@
       "meaning": "gan",
       "file": "assets/vocabulary/lesson-03/boya-03-w016.webp",
       "prompt": "Đĩa gan lợn thái lát mỏng màu nâu đỏ trên bàn bếp cạnh hành tây và ớt xanh.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 64832,
+      "alt": "Đĩa gan lợn thái lát mỏng màu nâu đỏ trên bàn bếp cạnh hành tây và ớt xanh.",
+      "sha256": "13514338cabb5087ab9cac1cd755ed0d05815004ac63a3b3bb32a1edeac38626"
     },
     {
       "lessonId": "boya-03",
@@ -824,7 +872,10 @@
       "meaning": "lòng, nội tạng động vật làm thực phẩm",
       "file": "assets/vocabulary/lesson-03/boya-03-w017.webp",
       "prompt": "Khay nguyên liệu nhà bếp chia ngăn đựng gan, dạ dày và lòng lợn đã sơ chế sạch.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 75508,
+      "alt": "Khay nguyên liệu nhà bếp chia ngăn đựng gan, dạ dày và lòng lợn đã sơ chế sạch.",
+      "sha256": "f0f7e2978d37eafd6ab2306e8b4d67259567159bd4b92113cc2b6370164fc84c"
     },
     {
       "lessonId": "boya-03",
@@ -833,7 +884,10 @@
       "meaning": "biết ơn, cảm kích",
       "file": "assets/vocabulary/lesson-03/boya-03-w018.webp",
       "prompt": "Một sinh viên cúi nhẹ người, hai tay nhận lại chiếc ví bị mất với vẻ biết ơn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 55158,
+      "alt": "Một sinh viên cúi nhẹ người, hai tay nhận lại chiếc ví bị mất với vẻ biết ơn.",
+      "sha256": "db347eb2ff79ca233fe5bb9c7e182ea9ff43145e3862e66f4600a121183db615"
     },
     {
       "lessonId": "boya-03",
@@ -842,7 +896,10 @@
       "meaning": "giúp đỡ, giúp một tay",
       "file": "assets/vocabulary/lesson-03/boya-03-w019.webp",
       "prompt": "Một người bạn đỡ đầu kia của thùng sách nặng để cùng khiêng lên cầu thang.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 74980,
+      "alt": "Một người bạn đỡ đầu kia của thùng sách nặng để cùng khiêng lên cầu thang.",
+      "sha256": "07419f4392a129fc39ca5b95fb069537dd99188d755ab2814396f7082ed4cddb"
     },
     {
       "lessonId": "boya-03",
@@ -851,7 +908,10 @@
       "meaning": "tiếng Phổ thông Trung Quốc",
       "file": "assets/vocabulary/lesson-03/boya-03-w020.webp",
       "prompt": "Sinh viên đeo tai nghe luyện nói tiếng Phổ thông theo giáo viên trong phòng học ngôn ngữ.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 49996,
+      "alt": "Sinh viên đeo tai nghe luyện nói tiếng Phổ thông theo giáo viên trong phòng học ngôn ngữ.",
+      "sha256": "5d1e1546a2852b50665cb6aa83079ea23b6b06d2af0d4288ceba79fb73ba1679"
     },
     {
       "lessonId": "boya-03",
@@ -860,7 +920,10 @@
       "meaning": "chuẩn, tiêu chuẩn",
       "file": "assets/vocabulary/lesson-03/boya-03-w021.webp",
       "prompt": "Thợ may đối chiếu hai mảnh vải với khuôn chuẩn, các cạnh trùng khít hoàn toàn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 58796,
+      "alt": "Thợ may cẩn thận đặt rập chuẩn lên tấm vải để kiểm tra kích thước.",
+      "sha256": "d746e7107624b2f7154fa3e22821b09a9360d6a95af5d6388293b54a91a95d25"
     },
     {
       "lessonId": "boya-03",
@@ -869,7 +932,10 @@
       "meaning": "đã từng",
       "file": "assets/vocabulary/lesson-03/boya-03-w022.webp",
       "prompt": "Người lớn xem ảnh cũ của chính mình thời còn là cầu thủ ở sân bóng trường.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 61908,
+      "alt": "Người lớn xem ảnh cũ của chính mình thời còn là cầu thủ ở sân bóng trường.",
+      "sha256": "facea1afd284ea1edfb2b9d520165854dc4b16bb4e3528508dc2dbfa1ce5c934"
     },
     {
       "lessonId": "boya-03",
@@ -878,7 +944,10 @@
       "meaning": "đối thoại, cuộc hội thoại",
       "file": "assets/vocabulary/lesson-03/boya-03-w023.webp",
       "prompt": "Hai bạn diễn đối diện nhau trên sân khấu lớp học, lần lượt nói và lắng nghe.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 58304,
+      "alt": "Hai bạn diễn đối diện nhau trên sân khấu lớp học, lần lượt nói và lắng nghe.",
+      "sha256": "c6054d10292451a8b6eafff1046515f4100decceaf0202e70735bbf5a2196804"
     },
     {
       "lessonId": "boya-03",
@@ -887,7 +956,10 @@
       "meaning": "ham, thích (làm việc gì)",
       "file": "assets/vocabulary/lesson-03/boya-03-w024.webp",
       "prompt": "Sinh viên ham học chăm chú tìm thêm sách sau giờ học, trên bàn có nhiều tài liệu tự học.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 54986,
+      "alt": "Sinh viên ham học chăm chú đọc sách và ghi chép giữa nhiều chồng tài liệu tự học.",
+      "sha256": "439b4b88c0a383f144bc30de251eeba1e9d183daf30d093655dcf03463f8b20d"
     },
     {
       "lessonId": "boya-03",
@@ -896,7 +968,10 @@
       "meaning": "do, bởi vì, do nguyên nhân",
       "file": "assets/vocabulary/lesson-03/boya-03-w025.webp",
       "prompt": "Mưa lớn làm sân bóng ngập nước, các cầu thủ buộc phải thu dọn đồ rời sân.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 72040,
+      "alt": "Mưa lớn làm sân bóng ngập nước, các cầu thủ buộc phải thu dọn đồ rời sân.",
+      "sha256": "c0bd702dad30fd2a1b54826058ee3c6300d0442274eee2e52f3815dd44595dcd"
     },
     {
       "lessonId": "boya-03",
@@ -905,7 +980,10 @@
       "meaning": "lưu loát, trôi chảy",
       "file": "assets/vocabulary/lesson-03/boya-03-w026.webp",
       "prompt": "Nữ sinh tự tin kể chuyện liền mạch trước lớp, cử chỉ tự nhiên và người nghe chăm chú.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 53174,
+      "alt": "Nữ sinh tự tin kể chuyện liền mạch trước lớp, cử chỉ tự nhiên và người nghe chăm chú.",
+      "sha256": "f5e8468c814cb8ff74ee91c250d0ec8d82158794a13fa0eac651ba9a8af71c0b"
     },
     {
       "lessonId": "boya-03",
@@ -914,7 +992,10 @@
       "meaning": "đủ, đầy đủ",
       "file": "assets/vocabulary/lesson-03/boya-03-w027.webp",
       "prompt": "Chủ nhà đặt vừa đủ một chiếc bát và một đôi đũa cho từng người quanh bàn.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51602,
+      "alt": "Chủ nhà đặt vừa đủ một chiếc bát và một đôi đũa cho từng người quanh bàn.",
+      "sha256": "fb9df833c90e68cf30fcba60342fd246761c2e324f03aae12946a1ef47762427"
     },
     {
       "lessonId": "boya-03",
@@ -923,7 +1004,10 @@
       "meaning": "phương ngữ, tiếng địa phương",
       "file": "assets/vocabulary/lesson-03/boya-03-w028.webp",
       "prompt": "Hai người lớn tuổi trò chuyện bằng tiếng địa phương trong chợ quê, khách từ xa cố nghe hiểu.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 51068,
+      "alt": "Hai người lớn tuổi trò chuyện bằng tiếng địa phương trong chợ quê, khách từ xa cố nghe hiểu.",
+      "sha256": "9d6e9b21aaa58d814358a18a7aa220ea72c4280aeac9c906e921725be17b86a4"
     },
     {
       "lessonId": "boya-03",
@@ -932,7 +1016,10 @@
       "meaning": "phía đông bắc, vùng Đông Bắc Trung Quốc",
       "file": "assets/vocabulary/lesson-03/boya-03-w029.webp",
       "prompt": "Bản đồ dáng Trung Quốc giản lược, góc đông bắc được tô nổi bật cạnh cảnh rừng tuyết và làng mùa đông.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 57866,
+      "alt": "Bản đồ dáng Trung Quốc giản lược, góc đông bắc được tô nổi bật cạnh cảnh rừng tuyết và làng mùa đông.",
+      "sha256": "7cf09e936d9e370fd0b193c0946f61f43a13655d3ea9e224e37a38f188baaaa3"
     },
     {
       "lessonId": "boya-03",
@@ -941,7 +1028,10 @@
       "meaning": "nghiêm túc, nghiêm nghị",
       "file": "assets/vocabulary/lesson-03/boya-03-w030.webp",
       "prompt": "Thầy giáo có nét mặt nghiêm túc trao đổi vấn đề quan trọng với cả lớp đang im lặng.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 32408,
+      "alt": "Thầy giáo có nét mặt nghiêm túc trao đổi vấn đề quan trọng với cả lớp đang im lặng.",
+      "sha256": "b40c26ca13ee3d22b2383639d58fd8180e0eb5f33c97ff3a16f37c5e3b516a0b"
     },
     {
       "lessonId": "boya-03",
@@ -950,7 +1040,10 @@
       "meaning": "chủ trì, dẫn chương trình",
       "file": "assets/vocabulary/lesson-03/boya-03-w031.webp",
       "prompt": "Người dẫn chương trình cầm micro trên sân khấu và đưa tay giới thiệu khách mời.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 37190,
+      "alt": "Người dẫn chương trình cầm micro trên sân khấu và đưa tay giới thiệu khách mời.",
+      "sha256": "9f89efd942a9b8da2d45e60b20086e8c9d0b0540268415e40fd923289d7d36d8"
     },
     {
       "lessonId": "boya-03",
@@ -959,7 +1052,10 @@
       "meaning": "giọng nói, âm sắc vùng miền",
       "file": "assets/vocabulary/lesson-03/boya-03-w032.webp",
       "prompt": "Hai người từ hai vùng cùng nói vào micro, hai dải sóng giọng nói có đường nét khác nhau.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 46866,
+      "alt": "Hai người từ hai vùng cùng nói vào micro, hai dải sóng giọng nói có đường nét khác nhau.",
+      "sha256": "434eb5511a247f7e2cf502369d532b82d285d2be3b3662fb05f9cc8fc893da34"
     },
     {
       "lessonId": "boya-03",
@@ -968,7 +1064,10 @@
       "meaning": "thịt heo xào chua ngọt (tên món)",
       "file": "assets/vocabulary/lesson-03/boya-03-w033.webp",
       "prompt": "Đĩa thịt lợn chiên phủ sốt chua ngọt bóng bên các miếng dứa và ớt chuông nhiều màu.",
-      "status": "missing"
+      "status": "ready",
+      "bytes": 54946,
+      "alt": "Đĩa thịt lợn chiên phủ sốt chua ngọt bóng bên các miếng dứa và ớt chuông nhiều màu.",
+      "sha256": "aee5e3529e67c32b7cb7543fbb2024d3d1859d6ae4e18c70c7eb6806fc02b2ee"
     },
     {
       "lessonId": "boya-03",
